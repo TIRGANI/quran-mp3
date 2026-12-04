@@ -106,6 +106,8 @@ type PrayerSettings = {
   before: number;
   /** Adhkar du matin après Fajr et du soir après Asr, au lieu d'une heure fixe */
   adhkarWithPrayers: boolean;
+  /** Android : mode alarme (jamais retardé par l'économie d'énergie, icône de réveil dans la barre d'état) */
+  alarmMode: boolean;
   set: (patch: Partial<Omit<PrayerSettings, 'set'>>) => void;
 };
 
@@ -120,6 +122,7 @@ export const usePrayer = create<PrayerSettings>()(
       notify: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
       before: 0,
       adhkarWithPrayers: true,
+      alarmMode: false,
       set: patch => set(patch),
     }),
     { name: 'prayer', storage: zustandStorage, version: 1 },

@@ -14,7 +14,7 @@ import { CrashScreen } from '@/components/CrashScreen';
 import { Onboarding } from '@/components/Onboarding';
 import { installCrashGuard, recordError, useCrash } from '@/lib/crash';
 import { Toast } from '@/components/Toast';
-import { handleNotificationTaps, syncReminders } from '@/notifications/reminders';
+import { startNotifications } from '@/notifications';
 import { useSettings } from '@/stores/settings';
 import { TourOverlay } from '@/tour/TourOverlay';
 import { useIsDark, useColors } from '@/theme/colors';
@@ -22,7 +22,6 @@ import { useIsDark, useColors } from '@/theme/colors';
 installCrashGuard(); // une erreur ne ferme plus l'app : écran de reprise à la place
 SplashScreen.preventAutoHideAsync();
 initAudio();
-syncReminders();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Amiri_400Regular, Amiri_700Bold, Changa_400Regular, Changa_500Medium, Changa_600SemiBold });
@@ -35,8 +34,8 @@ export default function RootLayout() {
   useEffect(() => {
     if (!ready) return;
     SplashScreen.hideAsync();
-    // Toucher une notification de rappel ouvre l'écran correspondant
-    return handleNotificationTaps();
+    // Notifications : synchronisation, rafraîchissement de fond, ouverture au toucher
+    return startNotifications();
   }, [ready]);
   if (!fontsLoaded && !fontError) return null;
 

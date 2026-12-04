@@ -8,7 +8,8 @@ import { Tip } from '@/components/Tip';
 import { Button, Card, Row, Screen, Segmented, Txt } from '@/components/ui';
 import { useIsRTL, useT } from '@/i18n';
 import { toast } from '@/lib/toast';
-import { CAN_NOTIFY, ensurePermission } from '@/notifications/reminders';
+import { NotificationHealth } from '@/components/NotificationHealth';
+import { CAN_NOTIFY, ensurePermission } from '@/notifications';
 import { useSettings, type ReminderKey } from '@/stores/settings';
 import { startTour } from '@/tour/steps';
 import { router } from 'expo-router';
@@ -95,6 +96,7 @@ export default function SettingsScreen() {
               {t.reminders}
             </Txt>
             <Txt variant="small">{t.remindersNote}</Txt>
+            {Object.values(reminders).some(r => r.on) && <NotificationHealth />}
             <Button label={t.adhanTitle} kind="ghost" icon={<Ionicons name="time" size={16} color={c.text} />} onPress={() => router.navigate('/adhan')} style={{ alignSelf: 'flex-start', marginVertical: 4 }} />
             {(
               [

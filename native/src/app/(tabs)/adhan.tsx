@@ -7,7 +7,8 @@ import { Button, Card, Chip, Row, Segmented, Txt } from '@/components/ui';
 import { useIsRTL, useT } from '@/i18n';
 import { CITIES, fmtClock, hijriDate, locateMe, METHODS, nextPrayer, PRAYER_ICONS, PRAYERS, prevPrayer, SALAT, timesFor, usePrayer, type PrayerName, type SalatName } from '@/lib/prayer';
 import { toast } from '@/lib/toast';
-import { CAN_NOTIFY, ensurePermission } from '@/notifications/reminders';
+import { NotificationHealth } from '@/components/NotificationHealth';
+import { CAN_NOTIFY, ensurePermission, requestExactAlarms, getHealth } from '@/notifications';
 import { useSettings } from '@/stores/settings';
 import { FONTS, useColors } from '@/theme/colors';
 
@@ -62,6 +63,8 @@ export default function AdhanScreen() {
   const toggleAdhan = async (on: boolean) => {
     if (on && !(await ensurePermission())) return toast(t.notifDenied);
     p.set({ adhanOn: on });
+    // Android 14+ : l'heure exacte est refusée par défaut ; on la demande dès l'activation
+    if (on && !(await getHealth()).exact) await requestExactAlarms();
   };
 
   return (
@@ -198,6 +201,7 @@ export default function AdhanScreen() {
             <Txt variant="small">{t.adhanNotifsNote}</Txt>
             {p.adhanOn && (
               <>
+                <NotificationHealth alarmOption />
                 <Txt variant="label">{t.remindBefore}</Txt>
                 <Segmented options={[0, 5, 10, 15].map(m => [m, m ? t.minBefore(m) : t.atTime] as [number, string])} value={p.before} onChange={before => p.set({ before })} />
               </>
