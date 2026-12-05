@@ -1,0 +1,8 @@
+Adhan — « Beautiful adhan.ogg », par Adam-synagda, Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
+Licence : CC0 1.0 (domaine public) — aucune attribution requise.
+
+Fichiers dérivés (volume normalisé, mono) :
+- adhan_full.ogg  : adhan complet (Android)
+- adhan_short.ogg : 4 premiers takbirs, 29,5 s (Android, « début seulement »)
+- adhan_ios.caf   : même extrait, IMA4 (iPhone : 30 s maximum pour un son de notification)

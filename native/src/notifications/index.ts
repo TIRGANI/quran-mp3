@@ -45,7 +45,7 @@ export function startNotifications(): () => void {
       if (s.goal !== prev.goal || s.goalUnit !== prev.goalUnit) syncNotifications('goal');
     }),
     usePrayer.subscribe((s, prev) => {
-      const keys = ['place', 'method', 'hanafi', 'offsets', 'notify', 'before', 'adhanOn', 'adhkarWithPrayers', 'alarmMode'] as const;
+      const keys = ['place', 'method', 'hanafi', 'offsets', 'notify', 'before', 'adhanOn', 'adhkarWithPrayers', 'alarmMode', 'adhanSound'] as const;
       if (keys.some(k => s[k] !== prev[k])) syncNotifications('prayer');
     }),
   ];

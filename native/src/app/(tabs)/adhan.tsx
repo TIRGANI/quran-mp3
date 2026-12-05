@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Card, Chip, Row, Segmented, Txt, Toggle } from '@/components/ui';
 import { useIsRTL, useT } from '@/i18n';
-import { CITIES, fmtClock, fmtOffset, hijriDate, legalOffset, locateMe, METHODS, nextPrayer, PRAYER_ICONS, PRAYERS, prevPrayer, SALAT, timesFor, usePrayer, type PrayerName, type SalatName } from '@/lib/prayer';
+import { CITIES, fmtClock, fmtOffset, hijriDate, legalOffset, locateMe, METHODS, nextPrayer, PRAYER_ICONS, PRAYERS, prevPrayer, SALAT, timesFor, usePrayer, type AdhanSound, type PrayerName, type SalatName } from '@/lib/prayer';
 import { toast } from '@/lib/toast';
 import { NotificationHealth } from '@/components/NotificationHealth';
 import { CAN_NOTIFY, ensurePermission, requestExactAlarms, getHealth } from '@/notifications';
@@ -223,6 +223,14 @@ export default function AdhanScreen() {
             <Txt variant="small">{t.adhanNotifsNote}</Txt>
             {p.adhanOn && (
               <>
+                {/* Son à l'heure de la prière (iPhone : 30 s au maximum, donc pas d'adhan complet) */}
+                <Txt variant="label">{t.adhanSound}</Txt>
+                <Segmented
+                  options={(Platform.OS === 'ios' ? [['short', t.adhanSoundIos], ['simple', t.adhanSoundSimple]] : [['full', t.adhanSoundFull], ['short', t.adhanSoundShort], ['simple', t.adhanSoundSimple]]) as [AdhanSound, string][]}
+                  value={Platform.OS === 'ios' && p.adhanSound === 'full' ? 'short' : p.adhanSound}
+                  onChange={adhanSound => p.set({ adhanSound })}
+                />
+                <Txt variant="small">{p.adhanSound === 'simple' ? t.adhanSoundSimpleNote : t.adhanSoundNote}</Txt>
                 <NotificationHealth alarmOption />
                 <Txt variant="label">{t.remindBefore}</Txt>
                 <Segmented options={[0, 5, 10, 15].map(m => [m, m ? t.minBefore(m) : t.atTime] as [number, string])} value={p.before} onChange={before => p.set({ before })} />

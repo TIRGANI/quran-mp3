@@ -42,6 +42,12 @@ et elles fonctionnent hors connexion. Les horaires de prière sont calculés sur
   Ramadan), une carte prévient si le téléphone est réglé autrement (`legalOffset` dans lib/prayer.ts).
 - **Adhkar matin / soir** calés sur Fajr / Asr + 15 min quand l'option est active : Réglages affiche
   alors l'heure réelle du jour au lieu de l'heure fixe (ignorée), avec « Choisir une heure fixe ».
+- **Son de l'adhan** (`adhanSound` : complet / début 30 s / simple) : fichiers dans `assets/sounds`
+  (source et licence CC0 dans `LICENSE.txt`), déclarés dans `app.json` (plugin expo-notifications >
+  `sounds`). Android : un canal par son (`adhan-full-v1`, `adhan-short-v1`), car le son d'un canal est
+  figé. iPhone : 30 s maximum → `adhan_ios.caf`. L'adhan sonore est toujours à l'heure exacte ; avec
+  « X min avant », un rappel au son simple s'ajoute. Noms de fichiers uniques sans l'extension (Android
+  les range tous dans `res/raw`).
 - **Canaux Android versionnés** (`adhan-v2`, `reminders-v2`) : un canal est figé une fois créé ;
   pour changer son son ou son importance, créer `-v3` et supprimer l'ancien.
 - **Release Android** : R8 supprime le constructeur de la base WorkManager ; règles `-keep` dans

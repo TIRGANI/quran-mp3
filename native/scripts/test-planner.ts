@@ -3,9 +3,9 @@ import { buildPlan, type PlanInput } from '../src/notifications/planner.ts';
 const base = (over: Partial<PlanInput['prayer']> = {}, rem: any = {}, budget = 60, maxDays = 8): PlanInput => ({
   now: new Date('2026-12-04T17:24:00').getTime(),
   reminders: { wird: { on: true, hour: 20, minute: 0 }, morning: { on: true, hour: 6, minute: 30 }, evening: { on: true, hour: 17, minute: 30 }, sleep: { on: false, hour: 22, minute: 30 }, kahf: { on: true, hour: 10, minute: 0 }, ...rem },
-  prayer: { hasPlace: true, adhanOn: true, notify: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, before: 0, adhkarWithPrayers: true, alarmMode: false, ...over },
+  prayer: { hasPlace: true, adhanOn: true, notify: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, before: 0, adhkarWithPrayers: true, alarmMode: false, adhanSound: 'simple', ...over },
   timesFor: d => { const t = (h: number, m: number) => { const x = new Date(d); x.setHours(h, m, 0, 0); return x; }; return { fajr: t(6, 32), dhuhr: t(12, 42), asr: t(14, 36), maghrib: t(16, 55), isha: t(18, 43) }; },
-  texts: { adhan: (n, time) => ({ title: `Adhan ${n}`, body: `${time.getHours()}:${time.getMinutes()}` }), reminder: k => ({ title: k, body: k }), renew: { title: 'renew', body: 'r' } },
+  texts: { adhan: (n, time, before) => ({ title: `Adhan ${n}${before ? ` -${before}` : ''}`, body: `${time.getHours()}:${time.getMinutes()}` }), reminder: k => ({ title: k, body: k }), renew: { title: 'renew', body: 'r' } },
   budget, maxDays,
 });
 let fails = 0;
@@ -44,5 +44,13 @@ ok(ttl('morning') === (12 * 60 + 42) - (6 * 60 + 47), 'adhkar du matin → jusqu
 ok(ttl('evening') === (16 * 60 + 55) - (14 * 60 + 51), 'adhkar du soir → jusqu’à Maghrib');
 ok(ttl('wird') === 4 * 60, 'wird 20:00 → jusqu’à minuit');
 ok(p.find(n => n.kind === 'renew')!.ttlMin === undefined, '« ouvrez l’app » reste affichée');
+// Son de l'adhan : toujours à l'heure exacte, rappel simple séparé si « X min avant »
+const snd = buildPlan(base({ adhanSound: 'full', before: 10 })).filter(n => n.kind === 'adhan');
+const isha = snd.filter(n => n.title.startsWith('Adhan isha'));
+ok(isha.length >= 2 && isha[0].title === 'Adhan isha -10' && !isha[0].sound && new Date((isha[0].trigger as any).at).getMinutes() === 33, 'rappel 10 min avant : son simple à 18:33');
+ok(isha[1].title === 'Adhan isha' && isha[1].sound === 'full' && new Date((isha[1].trigger as any).at).getMinutes() === 43, 'adhan complet à 18:43 pile');
+ok(isha[0].ttlMin === 10, 'le rappel « avant » disparaît à l’heure de la prière');
+ok(buildPlan(base({ adhanSound: 'short' })).filter(n => n.kind === 'adhan').every(n => n.sound === 'short'), 'début seulement → son court');
+ok(buildPlan(base({ adhanSound: 'full', before: 10 })).length <= 60, 'budget iOS respecté avec le double rappel');
 console.log(fails ? `${fails} ÉCHEC(S)` : 'Tous les tests passent');
 process.exit(fails ? 1 : 0);

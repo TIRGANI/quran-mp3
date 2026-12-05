@@ -18,6 +18,11 @@ export const CAN_NOTIFY = Platform.OS !== 'web';
 // Les canaux Android sont figés une fois créés (son, importance) : pour en changer un réglage,
 // il faut un nouvel identifiant. D'où le suffixe de version.
 const CHANNEL_IDS: Record<Channel, string> = { adhan: 'adhan-v2', reminders: 'reminders-v2' };
+// Un canal par son d'adhan (le son d'un canal Android ne peut plus changer après sa création)
+const SOUND_CHANNELS = { full: 'adhan-full-v1', short: 'adhan-short-v1' } as const;
+const SOUND_FILES = { full: 'adhan_full.ogg', short: 'adhan_short.ogg' } as const;
+// iPhone : un son de notification est limité à 30 s, d'où l'extrait (assets/sounds/LICENSE.txt)
+const IOS_SOUND = 'adhan_ios.caf';
 const OLD_CHANNELS = ['adhan', 'reminders'];
 // iOS garde au plus 64 notifications en attente ; Android n'a pas de limite stricte.
 const BUDGET = Platform.OS === 'ios' ? 60 : 120;
@@ -47,6 +52,16 @@ async function ensureChannels() {
     sound: 'default',
     lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
   });
+  for (const kind of ['full', 'short'] as const) {
+    await Notifications.setNotificationChannelAsync(SOUND_CHANNELS[kind], {
+      name: kind === 'full' ? t.adhanSoundFull : t.adhanSoundShort,
+      description: t.notifChannelAdhan,
+      importance: AndroidImportance.MAX,
+      sound: SOUND_FILES[kind],
+      vibrationPattern: [0, 400, 250, 400],
+      lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
+    });
+  }
   for (const id of OLD_CHANNELS) await Notifications.deleteNotificationChannelAsync(id).catch(() => {});
   channelsReady = true;
 }
@@ -66,10 +81,11 @@ function plan(): PlannedNotification[] {
       before: prayer.before,
       adhkarWithPrayers: prayer.adhkarWithPrayers,
       alarmMode: resolveAlarmMode(prayer.alarmMode),
+      adhanSound: prayer.adhanSound,
     },
     timesFor: day => timesFor(day),
     texts: {
-      adhan: (name, time) => ({ title: t.adhanNotifTitle(t.prayerNames[name], prayer.before), body: t.adhanNotifBody(fmtClock(time), prayer.place?.label ?? '') }),
+      adhan: (name, time, before) => ({ title: t.adhanNotifTitle(t.prayerNames[name], before), body: t.adhanNotifBody(fmtClock(time), prayer.place?.label ?? '') }),
       reminder: key => {
         switch (key) {
           case 'wird':
@@ -91,8 +107,11 @@ function plan(): PlannedNotification[] {
   });
 }
 
+const channelFor = (n: PlannedNotification) => (n.sound ? SOUND_CHANNELS[n.sound] : CHANNEL_IDS[n.channel]);
+const soundFor = (n: PlannedNotification) => (!n.sound ? 'default' : Platform.OS === 'ios' ? IOS_SOUND : SOUND_FILES[n.sound]);
+
 function toTrigger(n: PlannedNotification): Notifications.NotificationTriggerInput {
-  const channelId = CHANNEL_IDS[n.channel];
+  const channelId = channelFor(n);
   const delivery = n.alarm ? 'alarmClock' : 'bestEffort';
   switch (n.trigger.type) {
     case 'date':
@@ -137,7 +156,7 @@ async function runSync(reason: string) {
       if (existingIds.has(n.id)) continue;
       await Notifications.scheduleNotificationAsync({
         identifier: n.id,
-        content: { title: n.title, body: n.body, data: { url: n.url, kind: n.kind, ...(n.ttlMin ? { ttlMin: n.ttlMin } : {}) }, sound: 'default' },
+        content: { title: n.title, body: n.body, data: { url: n.url, kind: n.kind, ...(n.ttlMin ? { ttlMin: n.ttlMin } : {}) }, sound: soundFor(n) },
         trigger: toTrigger(n),
       });
     }
@@ -178,8 +197,11 @@ export async function clearPastNotifications() {
 export async function sendTestNotification() {
   await ensureChannels();
   const t = getT();
+  // Même son que l'adhan choisi, pour l'entendre ; disparaît après 1 min (3 min pour l'adhan complet)
+  const choice = usePrayer.getState().adhanSound;
+  const sound = choice === 'simple' ? undefined : choice;
   await Notifications.scheduleNotificationAsync({
-    content: { title: t.notifTestTitle, body: t.notifTestBody, data: { url: '/settings', ttlMin: 1 }, sound: 'default' }, // disparaît après 1 min
-    trigger: { type: SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, channelId: CHANNEL_IDS.adhan },
+    content: { title: t.notifTestTitle, body: t.notifTestBody, data: { url: '/adhan', ttlMin: sound === 'full' ? 3 : 1 }, sound: !sound ? 'default' : Platform.OS === 'ios' ? IOS_SOUND : SOUND_FILES[sound] },
+    trigger: { type: SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, channelId: sound ? SOUND_CHANNELS[sound] : CHANNEL_IDS.adhan },
   });
 }

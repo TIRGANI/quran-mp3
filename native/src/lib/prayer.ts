@@ -15,6 +15,8 @@ export type PrayerName = (typeof PRAYERS)[number];
 export const SALAT = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 export type SalatName = (typeof SALAT)[number];
 
+export type AdhanSound = 'full' | 'short' | 'simple';
+
 export type MethodId =
   | 'morocco'
   | 'mwl'
@@ -109,6 +111,8 @@ type PrayerSettings = {
   /** Android : mode alarme (jamais retardé par l'économie d'énergie, icône de réveil dans la barre
    *  d'état). null = automatique : activé sur les marques à économie d'énergie agressive. */
   alarmMode: boolean | null;
+  /** Son à l'heure de la prière : adhan complet, début (30 s), ou son de notification simple */
+  adhanSound: AdhanSound;
   set: (patch: Partial<Omit<PrayerSettings, 'set'>>) => void;
 };
 
@@ -124,6 +128,7 @@ export const usePrayer = create<PrayerSettings>()(
       before: 0,
       adhkarWithPrayers: true,
       alarmMode: null,
+      adhanSound: 'full',
       set: patch => set(patch),
     }),
     {

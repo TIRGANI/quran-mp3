@@ -2,7 +2,7 @@
   "expo": {
     "name": "Wirdan",
     "slug": "wirdan",
-    "version": "2.5.2",
+    "version": "2.6.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "wirdan",
@@ -14,7 +14,7 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "12"
+      "buildNumber": "13"
     },
     "android": {
       "package": "com.tirgani.coranmp3",
@@ -25,7 +25,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "versionCode": 12,
+      "versionCode": 13,
       "permissions": [
         "android.permission.MODIFY_AUDIO_SETTINGS",
         "android.permission.FOREGROUND_SERVICE",
@@ -62,7 +62,12 @@
         "expo-notifications",
         {
           "icon": "./assets/images/notification-icon.png",
-          "color": "#C6A45C"
+          "color": "#C6A45C",
+          "sounds": [
+            "./assets/sounds/adhan_full.ogg",
+            "./assets/sounds/adhan_short.ogg",
+            "./assets/sounds/adhan_ios.caf"
+          ]
         }
       ],
       "./plugins/with-release-signing",

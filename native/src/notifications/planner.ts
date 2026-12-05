@@ -23,6 +23,8 @@ export type PlannedNotification = {
   alarm: boolean;
   /** Durée de vie (minutes) : Android retire la notification du volet une fois ce délai passé */
   ttlMin?: number;
+  /** Son de l'adhan (absent = son de notification simple) */
+  sound?: 'full' | 'short';
 };
 
 export type SalatName = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
@@ -38,11 +40,13 @@ export type PlanInput = {
     before: number;
     adhkarWithPrayers: boolean;
     alarmMode: boolean;
+    adhanSound: 'full' | 'short' | 'simple';
   };
   /** Horaires des prières d'un jour (null si aucun lieu) */
   timesFor: (day: Date) => Record<SalatName, Date> | null;
   texts: {
-    adhan: (name: SalatName, time: Date) => { title: string; body: string };
+    /** before = minutes avant l'heure (0 = à l'heure) */
+    adhan: (name: SalatName, time: Date, before: number) => { title: string; body: string };
     reminder: (key: ReminderKey) => { title: string; body: string };
     renew: { title: string; body: string };
   };
@@ -77,7 +81,7 @@ export function buildPlan(input: PlanInput): PlannedNotification[] {
   const out: PlannedNotification[] = [];
   const make = (n: Omit<PlannedNotification, 'id'>, key: string): PlannedNotification => ({
     ...n,
-    id: `${n.kind}:${key}:${hash(`${n.title}|${n.body}|${n.url}|${n.alarm}|${n.channel}|${n.ttlMin ?? ''}|${JSON.stringify(n.trigger)}`)}`,
+    id: `${n.kind}:${key}:${hash(`${n.title}|${n.body}|${n.url}|${n.alarm}|${n.channel}|${n.ttlMin ?? ''}|${n.sound ?? ''}|${JSON.stringify(n.trigger)}`)}`,
   });
 
   // 1. Rappels à heure fixe : déclencheurs répétés, ils continuent même si l'app n'est jamais rouverte
@@ -96,7 +100,10 @@ export function buildPlan(input: PlanInput): PlannedNotification[] {
   const adhan = prayer.adhanOn && prayer.hasPlace;
   const morning = withPrayers && reminders.morning.on;
   const evening = withPrayers && reminders.evening.on;
-  const perDay = (adhan ? (Object.keys(prayer.notify) as SalatName[]).filter(n => prayer.notify[n]).length : 0) + (morning ? 1 : 0) + (evening ? 1 : 0);
+  // L'adhan sonore est toujours joué à l'heure exacte ; « X min avant » ajoute alors un rappel simple
+  const withSound = prayer.adhanSound !== 'simple';
+  const perPrayer = withSound && prayer.before > 0 ? 2 : 1;
+  const perDay = (adhan ? (Object.keys(prayer.notify) as SalatName[]).filter(n => prayer.notify[n]).length * perPrayer : 0) + (morning ? 1 : 0) + (evening ? 1 : 0);
   if (perDay > 0) {
     const room = input.budget - out.length - 1; // 1 place pour la notification « ouvrez l'app »
     const days = Math.max(1, Math.min(input.maxDays, Math.floor(room / perDay)));
@@ -123,8 +130,19 @@ export function buildPlan(input: PlanInput): PlannedNotification[] {
       if (adhan) {
         for (const name of Object.keys(prayer.notify) as SalatName[]) {
           if (!prayer.notify[name]) continue;
-          const at = times[name].getTime() - prayer.before * 60_000;
-          push({ kind: 'adhan', channel: 'adhan', trigger: { type: 'date', at }, ...texts.adhan(name, times[name]), url: '/adhan', alarm: prayer.alarmMode, ttlMin: ttlUntil(at, endOf(name)) }, name);
+          const time = times[name].getTime();
+          const end = endOf(name);
+          if (!withSound) {
+            const at = time - prayer.before * 60_000;
+            push({ kind: 'adhan', channel: 'adhan', trigger: { type: 'date', at }, ...texts.adhan(name, times[name], prayer.before), url: '/adhan', alarm: prayer.alarmMode, ttlMin: ttlUntil(at, end) }, name);
+            continue;
+          }
+          if (prayer.before > 0) {
+            const at = time - prayer.before * 60_000;
+            push({ kind: 'adhan', channel: 'adhan', trigger: { type: 'date', at }, ...texts.adhan(name, times[name], prayer.before), url: '/adhan', alarm: prayer.alarmMode, ttlMin: prayer.before }, `${name}-pre`);
+          }
+          const sound = prayer.adhanSound === 'short' ? 'short' : 'full';
+          push({ kind: 'adhan', channel: 'adhan', trigger: { type: 'date', at: time }, ...texts.adhan(name, times[name], 0), url: '/adhan', alarm: prayer.alarmMode, ttlMin: ttlUntil(time, end), sound }, name);
         }
       }
       // Adhkar du matin valables jusqu'à Dhuhr, du soir jusqu'à Maghrib
