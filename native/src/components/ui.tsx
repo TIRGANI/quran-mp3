@@ -2,6 +2,7 @@ import { type ReactNode } from 'react';
 import {
   Pressable,
   StyleSheet,
+  Switch,
   Text,
   View,
   type PressableProps,
@@ -169,5 +170,23 @@ export function SurahNumber({ n, active }: { n: number; active?: boolean }) {
         {n}
       </Txt>
     </View>
+  );
+}
+
+/**
+ * Interrupteur lisible : activé = piste dorée et bouton blanc ; désactivé = piste neutre et bouton gris.
+ * (En arabe, Android place le bouton activé à gauche : la couleur doit donc suffire à lire l'état.)
+ */
+export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label?: string }) {
+  const c = useColors();
+  return (
+    <Switch
+      value={value}
+      onValueChange={onChange}
+      accessibilityLabel={label}
+      trackColor={{ true: c.accentStrong, false: c.line }}
+      thumbColor={value ? '#fff' : c.muted}
+      ios_backgroundColor={c.line}
+    />
   );
 }

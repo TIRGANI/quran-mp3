@@ -7,7 +7,7 @@ import { useReading } from '@/stores/reading';
 import { useSettings } from '@/stores/settings';
 
 import { registerBackgroundRefresh } from './background';
-import { CAN_NOTIFY, syncNotifications } from './scheduler';
+import { CAN_NOTIFY, clearPastNotifications, syncNotifications } from './scheduler';
 
 // Point d'entrée des notifications (toutes locales, sans serveur) :
 //   planner.ts     → calcule le plan (pur, testable)
@@ -27,6 +27,10 @@ export function startNotifications(): () => void {
 
   Notifications.setNotificationHandler({
     handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+    // Une nouvelle notification arrive app ouverte : on range les précédentes du même type
+    handleSuccess: () => {
+      clearPastNotifications().catch(() => {});
+    },
   });
 
   syncNotifications('start');

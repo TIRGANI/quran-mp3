@@ -1,15 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, ScrollView, Switch, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { CAN_DOWNLOAD, deleteAll, usedBytes, useDownloads } from '@/audio/downloads';
 import { setRate } from '@/audio/player';
 import { Tip } from '@/components/Tip';
-import { Button, Card, Row, Screen, Segmented, Txt } from '@/components/ui';
+import { Button, Card, Row, Screen, Segmented, Txt, Toggle } from '@/components/ui';
 import { useIsRTL, useT } from '@/i18n';
 import { toast } from '@/lib/toast';
 import { NotificationHealth } from '@/components/NotificationHealth';
+import { fmtClock, timesFor, usePrayer } from '@/lib/prayer';
 import { CAN_NOTIFY, ensurePermission } from '@/notifications';
+import { AFTER_PRAYER_MIN } from '@/notifications/planner';
 import { useSettings, type ReminderKey } from '@/stores/settings';
 import { startTour } from '@/tour/steps';
 import { router } from 'expo-router';
@@ -20,6 +22,15 @@ export default function SettingsScreen() {
   const t = useT();
   const rtl = useIsRTL();
   const { lang, theme, rate, autoNext, repeat, autoSave, reminders, set } = useSettings();
+  // Adhkar du matin / du soir calés sur Fajr / Asr : on affiche la vraie heure, pas l'heure fixe ignorée
+  const withPrayers = usePrayer(s => s.adhkarWithPrayers && !!s.place);
+  const setPrayer = usePrayer(s => s.set);
+  const today = withPrayers ? timesFor(new Date()) : null;
+  const anchor = (key: ReminderKey) => {
+    if (!today || (key !== 'morning' && key !== 'evening')) return undefined;
+    const prayer = key === 'morning' ? 'fajr' : 'asr';
+    return { text: t.afterPrayer(t.prayerNames[prayer], AFTER_PRAYER_MIN), time: fmtClock(new Date(today[prayer].getTime() + AFTER_PRAYER_MIN * 60_000)) };
+  };
   const done = useDownloads(s => s.done);
   const [armed, setArmed] = useState(false);
   const count = Object.keys(done).length;
@@ -28,7 +39,7 @@ export default function SettingsScreen() {
   const toggle = (label: string, value: boolean, onChange: (v: boolean) => void) => (
     <Row style={{ justifyContent: 'space-between', paddingVertical: 6 }}>
       <Txt style={{ flex: 1 }}>{label}</Txt>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: c.accentStrong, false: c.line }} thumbColor="#fff" />
+      <Toggle value={value} onChange={onChange} />
     </Row>
   );
 
@@ -111,6 +122,11 @@ export default function SettingsScreen() {
                 key={key}
                 label={label}
                 value={reminders[key]}
+                anchor={anchor(key)}
+                onUseFixedTime={() => {
+                  setPrayer({ adhkarWithPrayers: false });
+                  toast(t.fixedTimeOn);
+                }}
                 onChange={async next => {
                   if (next.on && !reminders[key].on && !(await ensurePermission())) return toast(t.notifDenied);
                   set({ reminders: { ...useSettings.getState().reminders, [key]: next } });
@@ -174,7 +190,21 @@ export default function SettingsScreen() {
 }
 
 /** Un rappel : interrupteur + heure réglable par pas de 15 minutes. */
-function ReminderRow({ label, value, onChange }: { label: string; value: { on: boolean; hour: number; minute: number }; onChange: (v: { on: boolean; hour: number; minute: number }) => void }) {
+type ReminderValue = { on: boolean; hour: number; minute: number };
+function ReminderRow({
+  label,
+  value,
+  onChange,
+  anchor,
+  onUseFixedTime,
+}: {
+  label: string;
+  value: ReminderValue;
+  onChange: (v: ReminderValue) => void;
+  /** Rappel calé sur une prière : texte et heure réelle d'aujourd'hui */
+  anchor?: { text: string; time: string };
+  onUseFixedTime: () => void;
+}) {
   const c = useColors();
   const t = useT();
   const shift = (delta: number) => {
@@ -186,9 +216,25 @@ function ReminderRow({ label, value, onChange }: { label: string; value: { on: b
     <View style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.line, gap: 6 }}>
       <Row style={{ justifyContent: 'space-between' }}>
         <Txt style={{ flex: 1 }}>{label}</Txt>
-        <Switch value={value.on} onValueChange={on => onChange({ ...value, on })} trackColor={{ true: c.accentStrong, false: c.line }} thumbColor="#fff" />
+        <Toggle value={value.on} onChange={on => onChange({ ...value, on })} />
       </Row>
-      {value.on && (
+      {value.on && anchor && (
+        <Row gap={8} style={{ flexWrap: 'wrap' }}>
+          <Ionicons name="time-outline" size={18} color={c.accentStrong} />
+          <Txt variant="label" weight="regular">
+            {anchor.text}
+          </Txt>
+          <Txt weight="bold" style={{ direction: 'ltr' }}>
+            {anchor.time}
+          </Txt>
+          <Pressable onPress={onUseFixedTime} hitSlop={8} accessibilityRole="button">
+            <Txt variant="label" color={c.accentStrong}>
+              {t.useFixedTime}
+            </Txt>
+          </Pressable>
+        </Row>
+      )}
+      {value.on && !anchor && (
         <Row gap={10} style={{ direction: 'ltr', alignSelf: 'flex-start' }}>
           <Pressable onPress={() => shift(-15)} hitSlop={8} accessibilityLabel={t.earlier} style={{ padding: 6, borderRadius: 18, borderWidth: 1, borderColor: c.line }}>
             <Ionicons name="remove" size={18} color={c.text} />

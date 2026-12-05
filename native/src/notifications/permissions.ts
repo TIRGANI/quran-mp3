@@ -1,8 +1,8 @@
-import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { IosAuthorizationStatus } from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
 
+import { deviceBrand, isAggressiveOem } from './device';
 import { CAN_NOTIFY } from './scheduler';
 
 // Tout ce qui peut empêcher une notification d'arriver à l'heure, vérifié au même endroit.
@@ -28,11 +28,8 @@ export type Health = {
   brand: string;
 };
 
-// Constructeurs dont les réglages d'économie d'énergie bloquent souvent les rappels (dontkillmyapp.com)
-const AGGRESSIVE = ['xiaomi', 'redmi', 'poco', 'oppo', 'realme', 'oneplus', 'vivo', 'huawei', 'honor', 'samsung', 'tecno', 'infinix', 'itel', 'meizu', 'asus', 'nokia', 'motorola'];
-
 export async function getHealth(): Promise<Health> {
-  const brand = (Device.manufacturer ?? Device.brand ?? '').toLowerCase();
+  const brand = deviceBrand;
   if (!CAN_NOTIFY) return { allowed: false, canAsk: false, exact: false, aggressiveOem: false, brand };
   const perm = await Notifications.getPermissionsAsync();
   const exact = Platform.OS === 'android' ? (await Notifications.getExactAlarmPermissionsAsync()).granted : true;
@@ -40,7 +37,7 @@ export async function getHealth(): Promise<Health> {
     allowed: perm.granted || perm.ios?.status === IosAuthorizationStatus.PROVISIONAL,
     canAsk: perm.canAskAgain,
     exact,
-    aggressiveOem: Platform.OS === 'android' && AGGRESSIVE.some(b => brand.includes(b)),
+    aggressiveOem: isAggressiveOem,
     brand,
   };
 }

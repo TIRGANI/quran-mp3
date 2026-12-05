@@ -106,8 +106,9 @@ type PrayerSettings = {
   before: number;
   /** Adhkar du matin après Fajr et du soir après Asr, au lieu d'une heure fixe */
   adhkarWithPrayers: boolean;
-  /** Android : mode alarme (jamais retardé par l'économie d'énergie, icône de réveil dans la barre d'état) */
-  alarmMode: boolean;
+  /** Android : mode alarme (jamais retardé par l'économie d'énergie, icône de réveil dans la barre
+   *  d'état). null = automatique : activé sur les marques à économie d'énergie agressive. */
+  alarmMode: boolean | null;
   set: (patch: Partial<Omit<PrayerSettings, 'set'>>) => void;
 };
 
@@ -122,10 +123,20 @@ export const usePrayer = create<PrayerSettings>()(
       notify: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
       before: 0,
       adhkarWithPrayers: true,
-      alarmMode: false,
+      alarmMode: null,
       set: patch => set(patch),
     }),
-    { name: 'prayer', storage: zustandStorage, version: 1 },
+    {
+      name: 'prayer',
+      storage: zustandStorage,
+      version: 2,
+      // v2 : le mode alarme devient automatique (false enregistré par défaut en 2.5.0 → null)
+      migrate: (persisted, version) => {
+        const p = persisted as Partial<PrayerSettings>;
+        if (version < 2 && p.alarmMode === false) p.alarmMode = null;
+        return p as PrayerSettings;
+      },
+    },
   ),
 );
 
@@ -193,6 +204,28 @@ export function hijriDate(date: Date, lang: 'ar' | 'fr'): string | null {
     return null;
   }
 }
+
+/**
+ * Décalage horaire légal (minutes) du lieu choisi, quand on le connaît sans base de fuseaux :
+ * Maroc = UTC+1, sauf pendant le mois de Ramadan (UTC+0). null ailleurs.
+ */
+export function legalOffset(place: { lat: number; lng: number } | null, date: Date): number | null {
+  if (!place) return null;
+  const { lat, lng } = place;
+  const inMorocco = lat > 20.7 && lat < 36 && lng > -17.2 && lng < -1 && !(lat < 29.5 && lng < -13.3 && lat > 27.5); // hors Canaries
+  if (!inMorocco) return null;
+  let ramadan = false;
+  try {
+    const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric' });
+    ramadan = !!f.resolvedOptions().calendar?.startsWith('islamic') && f.format(date) === '9';
+  } catch {
+    // calendrier hégirien indisponible : on suppose hors Ramadan
+  }
+  return ramadan ? 0 : 60;
+}
+
+/** « GMT+1 », « GMT+0 », « GMT-3:30 » */
+export const fmtOffset = (min: number) => `GMT${min < 0 ? '-' : '+'}${Math.floor(Math.abs(min) / 60)}${Math.abs(min) % 60 ? `:${String(Math.abs(min) % 60).padStart(2, '0')}` : ''}`;
 
 /** Icône de chaque moment de la journée */
 export const PRAYER_ICONS: Record<PrayerName, 'cloudy-night-outline' | 'sunny-outline' | 'sunny' | 'partly-sunny' | 'cloudy-night' | 'moon'> = {

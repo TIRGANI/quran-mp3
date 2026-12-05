@@ -58,7 +58,7 @@ const URLS: Record<ReminderKey, string> = {
   sleep: `/adhkar/${ADHKAR_CHAPTER.sleep}`,
   kahf: '/reader/18',
 };
-const AFTER_PRAYER_MIN = 15; // adhkar du matin / du soir : 15 min après Fajr / Asr
+export const AFTER_PRAYER_MIN = 15; // adhkar du matin / du soir : 15 min après Fajr / Asr
 const MIN_LEAD_MS = 30_000; // rien de programmé à moins de 30 s
 
 /** Petit hachage stable (djb2) pour que l'identifiant change dès que le texte change */

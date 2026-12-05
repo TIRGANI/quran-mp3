@@ -1,13 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState, type ReactNode } from 'react';
-import { AppState, Linking, Platform, Pressable, Switch, View } from 'react-native';
+import { AppState, Linking, Platform, Pressable, View } from 'react-native';
 
-import { Button, Row, Txt } from '@/components/ui';
+import { Button, Row, Txt, Toggle } from '@/components/ui';
 import { useT } from '@/i18n';
 import { fmtClock, usePrayer } from '@/lib/prayer';
 import { toast } from '@/lib/toast';
 import { useAsync } from '@/lib/use-async';
 import { ensurePermission, getHealth, oemGuideUrl, openAppSettings, openBatterySettings, requestExactAlarms, sendTestNotification, syncNotifications, useNotifState } from '@/notifications';
+import { resolveAlarmMode } from '@/notifications/device';
 import { useSettings } from '@/stores/settings';
 import { useColors } from '@/theme/colors';
 
@@ -19,8 +20,10 @@ export function NotificationHealth({ alarmOption = false }: { alarmOption?: bool
   const c = useColors();
   const t = useT();
   const lang = useSettings(s => s.lang);
+  const batteryDone = useSettings(s => !!s.seenTips.batteryCard);
+  const setSettings = useSettings(s => s.set);
   const sync = useNotifState(s => s.sync);
-  const alarmMode = usePrayer(s => s.alarmMode);
+  const alarmMode = resolveAlarmMode(usePrayer(s => s.alarmMode));
   const setPrayer = usePrayer(s => s.set);
   // Revérifié au retour des réglages du téléphone
   const [round, setRound] = useState(0);
@@ -63,15 +66,21 @@ export function NotificationHealth({ alarmOption = false }: { alarmOption?: bool
           }}
         />
       )}
-      {h && h.allowed && h.aggressiveOem && (
+      {h && h.allowed && h.aggressiveOem && !batteryDone && (
         <Issue
           icon="battery-half"
           color={c.line}
           title={t.nhBatteryTitle(h.brand ? h.brand[0].toUpperCase() + h.brand.slice(1) : '')}
-          body={t.nhBatteryBody}
+          body={alarmMode ? t.nhBatteryAuto : t.nhBatteryBody}
           action={t.nhBatteryAction}
           onPress={openBatterySettings}
-          extra={<Button label={t.nhGuide} kind="ghost" onPress={() => Linking.openURL(oemGuideUrl(h.brand))} style={{ paddingVertical: 8 }} />}
+          extra={
+            <>
+              <Button label={t.nhGuide} kind="ghost" onPress={() => Linking.openURL(oemGuideUrl(h.brand))} style={{ paddingVertical: 8 }} />
+              {/* L'app ne peut pas lire ce réglage : l'utilisateur confirme, la carte disparaît */}
+              <Button label={t.nhBatteryDone} kind="ghost" onPress={() => setSettings({ seenTips: { ...useSettings.getState().seenTips, batteryCard: true } })} style={{ paddingVertical: 8 }} />
+            </>
+          }
         />
       )}
 
@@ -79,7 +88,7 @@ export function NotificationHealth({ alarmOption = false }: { alarmOption?: bool
         <View style={{ gap: 4 }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Txt style={{ flex: 1 }}>{t.nhAlarmMode}</Txt>
-            <Switch value={alarmMode} onValueChange={v => setPrayer({ alarmMode: v })} trackColor={{ true: c.accentStrong, false: c.line }} thumbColor="#fff" />
+            <Toggle value={alarmMode} onChange={v => setPrayer({ alarmMode: v })} />
           </Row>
           <Txt variant="small">{t.nhAlarmModeNote}</Txt>
         </View>

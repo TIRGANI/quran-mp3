@@ -21,10 +21,23 @@ et elles fonctionnent hors connexion. Les horaires de prière sont calculés sur
   par la tâche de fond. Si rien ne rafraîchit, une dernière notification invite à ouvrir l'app.
 - **Rappels à heure fixe** (wird, adhkar, Al-Kahf) : déclencheurs répétés quotidiens / hebdomadaires,
   qui continuent indéfiniment même sans ouvrir l'app.
-- **Précision Android** : `SCHEDULE_EXACT_ALARM` déclaré et demandé à l'activation de l'adhan
-  (refusé par défaut depuis Android 14). Sans lui, Android peut retarder d'une heure. Option
-  « mode alarme » (`setAlarmClock`) pour les téléphones dont l'économie d'énergie bloque quand même.
+- **Précision Android, sans réglage de l'utilisateur** : `USE_EXACT_ALARM` (accordé automatiquement
+  à partir d'Android 13) + `SCHEDULE_EXACT_ALARM` (Android 12, accordé par défaut). Sans eux, Android
+  peut retarder d'une heure. ⚠️ Google Play réserve `USE_EXACT_ALARM` aux applis de type réveil /
+  agenda : si la publication sur Play est refusée pour ça, le retirer — la carte « heure exacte » de
+  `NotificationHealth` prendra alors le relais (demande à l'utilisateur).
   Quand l'autorisation change, tout est reprogrammé (une alarme garde son mode d'origine).
+- **Mode alarme automatique** (`setAlarmClock`, jamais retardé) sur les marques à économie d'énergie
+  agressive (`device.ts`, liste dontkillmyapp.com) ; `alarmMode: null` = automatique, l'utilisateur
+  peut forcer oui / non. La carte batterie de ces marques peut être masquée (« C'est fait »).
+- **Notifications dépassées** retirées du volet (`clearPastNotifications`) : à chaque synchronisation
+  et quand une notification arrive app ouverte. App fermée, Android les affiche sans exécuter de JS :
+  le rangement se fait alors à la prochaine ouverture ou tâche de fond.
+- **Fuseau horaire** : les déclencheurs sont des instants absolus, donc justes quel que soit le fuseau
+  du téléphone ; les heures affichées suivent l'horloge du téléphone. Au Maroc (UTC+1, UTC+0 pendant
+  Ramadan), une carte prévient si le téléphone est réglé autrement (`legalOffset` dans lib/prayer.ts).
+- **Adhkar matin / soir** calés sur Fajr / Asr + 15 min quand l'option est active : Réglages affiche
+  alors l'heure réelle du jour au lieu de l'heure fixe (ignorée), avec « Choisir une heure fixe ».
 - **Canaux Android versionnés** (`adhan-v2`, `reminders-v2`) : un canal est figé une fois créé ;
   pour changer son son ou son importance, créer `-v3` et supprimer l'ancien.
 - **Release Android** : R8 supprime le constructeur de la base WorkManager ; règles `-keep` dans

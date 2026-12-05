@@ -10,6 +10,7 @@ import { fmtClock, timesFor, usePrayer } from '@/lib/prayer';
 import { useReading } from '@/stores/reading';
 import { useSettings } from '@/stores/settings';
 
+import { resolveAlarmMode } from './device';
 import { buildPlan, type Channel, type PlannedNotification } from './planner';
 
 export const CAN_NOTIFY = Platform.OS !== 'web';
@@ -64,7 +65,7 @@ function plan(): PlannedNotification[] {
       notify: prayer.notify,
       before: prayer.before,
       adhkarWithPrayers: prayer.adhkarWithPrayers,
-      alarmMode: prayer.alarmMode,
+      alarmMode: resolveAlarmMode(prayer.alarmMode),
     },
     timesFor: day => timesFor(day),
     texts: {
@@ -140,6 +141,7 @@ async function runSync(reason: string) {
         trigger: toTrigger(n),
       });
     }
+    await clearPastNotifications();
     const dated = wanted.filter(n => n.trigger.type === 'date' && n.kind !== 'renew');
     const first = dated[0];
     useNotifState.setState({
@@ -149,6 +151,26 @@ async function runSync(reason: string) {
     // On n'avale plus l'erreur en silence : elle est enregistrée (jointe à « Donner mon avis ») et affichée
     const info = recordError(e);
     useNotifState.setState(s => ({ sync: { at: Date.now(), count: s.sync?.count ?? 0, next: s.sync?.next ?? null, error: info.message, reason } }));
+  }
+}
+
+/**
+ * Retire du volet les notifications de prière dépassées : on ne garde que la plus récente de chaque
+ * type (adhan, adhkar), et rien de plus vieux que 3 h. Appelé à chaque synchronisation (ouverture,
+ * retour dans l'app, tâche de fond) et quand une notification arrive app ouverte.
+ */
+export async function clearPastNotifications() {
+  const presented = await Notifications.getPresentedNotificationsAsync();
+  const now = Date.now();
+  const newest: Record<string, number> = {};
+  for (const n of presented) {
+    const kind = String(n.request.content.data?.kind ?? '');
+    if (kind) newest[kind] = Math.max(newest[kind] ?? 0, n.date);
+  }
+  for (const n of presented) {
+    const kind = String(n.request.content.data?.kind ?? '');
+    if (!['adhan', 'morning', 'evening', 'renew'].includes(kind)) continue;
+    if (n.date < newest[kind] || now - n.date > 3 * 3600_000) await Notifications.dismissNotificationAsync(n.request.identifier);
   }
 }
 

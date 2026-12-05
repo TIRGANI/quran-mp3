@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Card, Chip, Row, Segmented, Txt } from '@/components/ui';
+import { Button, Card, Chip, Row, Segmented, Txt, Toggle } from '@/components/ui';
 import { useIsRTL, useT } from '@/i18n';
-import { CITIES, fmtClock, hijriDate, locateMe, METHODS, nextPrayer, PRAYER_ICONS, PRAYERS, prevPrayer, SALAT, timesFor, usePrayer, type PrayerName, type SalatName } from '@/lib/prayer';
+import { CITIES, fmtClock, fmtOffset, hijriDate, legalOffset, locateMe, METHODS, nextPrayer, PRAYER_ICONS, PRAYERS, prevPrayer, SALAT, timesFor, usePrayer, type PrayerName, type SalatName } from '@/lib/prayer';
 import { toast } from '@/lib/toast';
 import { NotificationHealth } from '@/components/NotificationHealth';
 import { CAN_NOTIFY, ensurePermission, requestExactAlarms, getHealth } from '@/notifications';
@@ -29,6 +29,10 @@ export default function AdhanScreen() {
   const lang = useSettings(s => s.lang);
   const p = usePrayer();
   const now = useNow();
+  // Fuseau du téléphone (minutes, est = positif) comparé à l'heure légale du lieu
+  const phoneOffset = -now.getTimezoneOffset();
+  const legal = legalOffset(p.place, now);
+  const tzMismatch = legal !== null && legal !== phoneOffset ? { phone: phoneOffset, legal } : null;
   const [locating, setLocating] = useState(false);
   const [showCities, setShowCities] = useState(false);
   const [showAdjust, setShowAdjust] = useState(false);
@@ -189,6 +193,24 @@ export default function AdhanScreen() {
           </Card>
         )}
 
+        {/* Fuseau du téléphone différent de l'heure légale (ex. Maroc en GMT+0) : on explique, sans bloquer */}
+        {tzMismatch !== null && (
+          <Card style={{ gap: 8, borderColor: c.accent, backgroundColor: c.accentSoft }}>
+            <Row gap={8}>
+              <Ionicons name="globe-outline" size={18} color={c.accentStrong} />
+              <Txt weight="bold" style={{ flex: 1 }}>
+                {t.tzTitle}
+              </Txt>
+            </Row>
+            <Txt variant="small" style={{ lineHeight: 19 }}>
+              {t.tzBody(fmtOffset(tzMismatch.phone), fmtOffset(tzMismatch.legal))}
+            </Txt>
+            {Platform.OS === 'android' && (
+              <Button label={t.tzAction} kind="ghost" onPress={() => Linking.sendIntent('android.settings.DATE_SETTINGS').catch(() => Linking.openSettings())} style={{ alignSelf: 'flex-start', paddingVertical: 8 }} />
+            )}
+          </Card>
+        )}
+
         {/* Notifications */}
         {CAN_NOTIFY && p.place && (
           <Card style={{ gap: 10 }}>
@@ -196,7 +218,7 @@ export default function AdhanScreen() {
               <Txt weight="bold" style={{ flex: 1 }}>
                 {t.adhanNotifs}
               </Txt>
-              <Switch value={p.adhanOn} onValueChange={toggleAdhan} trackColor={{ true: c.accentStrong, false: c.line }} thumbColor="#fff" />
+              <Toggle value={p.adhanOn} onChange={toggleAdhan} />
             </Row>
             <Txt variant="small">{t.adhanNotifsNote}</Txt>
             {p.adhanOn && (
@@ -209,7 +231,7 @@ export default function AdhanScreen() {
             <View style={{ height: 1, backgroundColor: c.line }} />
             <Row style={{ justifyContent: 'space-between' }}>
               <Txt style={{ flex: 1 }}>{t.adhkarWithPrayers}</Txt>
-              <Switch value={p.adhkarWithPrayers} onValueChange={adhkarWithPrayers => p.set({ adhkarWithPrayers })} trackColor={{ true: c.accentStrong, false: c.line }} thumbColor="#fff" />
+              <Toggle value={p.adhkarWithPrayers} onChange={adhkarWithPrayers => p.set({ adhkarWithPrayers })} />
             </Row>
             <Txt variant="small">{t.adhkarWithPrayersNote}</Txt>
           </Card>
