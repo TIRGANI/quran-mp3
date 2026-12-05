@@ -30,9 +30,13 @@ et elles fonctionnent hors connexion. Les horaires de prière sont calculés sur
 - **Mode alarme automatique** (`setAlarmClock`, jamais retardé) sur les marques à économie d'énergie
   agressive (`device.ts`, liste dontkillmyapp.com) ; `alarmMode: null` = automatique, l'utilisateur
   peut forcer oui / non. La carte batterie de ces marques peut être masquée (« C'est fait »).
-- **Notifications dépassées** retirées du volet (`clearPastNotifications`) : à chaque synchronisation
-  et quand une notification arrive app ouverte. App fermée, Android les affiche sans exécuter de JS :
-  le rangement se fait alors à la prochaine ouverture ou tâche de fond.
+- **Durée de vie** (`ttlMin`, calculée par le planificateur) : l'adhan disparaît au début de la prière
+  suivante (Isha → Fajr), les adhkar du matin à Dhuhr, du soir à Maghrib, les rappels fixes à minuit.
+  Android la retire lui-même (`setTimeoutAfter`), même app fermée. expo-notifications ne l'expose pas :
+  **patch** `patches/expo-notifications+*.patch` (appliqué par `postinstall`) + compilation depuis les
+  sources (`package.json` > `expo.autolinking.android.buildFromSource`), sinon Expo utilise l'AAR
+  précompilé et le patch est ignoré. Après une mise à jour d'expo-notifications : refaire le patch.
+  iOS n'a pas d'équivalent : `clearPastNotifications` range le volet à chaque ouverture.
 - **Fuseau horaire** : les déclencheurs sont des instants absolus, donc justes quel que soit le fuseau
   du téléphone ; les heures affichées suivent l'horloge du téléphone. Au Maroc (UTC+1, UTC+0 pendant
   Ramadan), une carte prévient si le téléphone est réglé autrement (`legalOffset` dans lib/prayer.ts).

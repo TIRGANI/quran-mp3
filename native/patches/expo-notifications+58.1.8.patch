@@ -1,0 +1,51 @@
+diff --git a/node_modules/expo-notifications/android/.gradle/9.8.1/checksums/checksums.lock b/node_modules/expo-notifications/android/.gradle/9.8.1/checksums/checksums.lock
+new file mode 100644
+index 0000000..d27f82d
+Binary files /dev/null and b/node_modules/expo-notifications/android/.gradle/9.8.1/checksums/checksums.lock differ
+diff --git a/node_modules/expo-notifications/android/.gradle/9.8.1/fileChanges/last-build.bin b/node_modules/expo-notifications/android/.gradle/9.8.1/fileChanges/last-build.bin
+new file mode 100644
+index 0000000..f76dd23
+Binary files /dev/null and b/node_modules/expo-notifications/android/.gradle/9.8.1/fileChanges/last-build.bin differ
+diff --git a/node_modules/expo-notifications/android/.gradle/9.8.1/fileHashes/fileHashes.bin b/node_modules/expo-notifications/android/.gradle/9.8.1/fileHashes/fileHashes.bin
+new file mode 100644
+index 0000000..3bb63d7
+Binary files /dev/null and b/node_modules/expo-notifications/android/.gradle/9.8.1/fileHashes/fileHashes.bin differ
+diff --git a/node_modules/expo-notifications/android/.gradle/9.8.1/fileHashes/fileHashes.lock b/node_modules/expo-notifications/android/.gradle/9.8.1/fileHashes/fileHashes.lock
+new file mode 100644
+index 0000000..dcc918d
+Binary files /dev/null and b/node_modules/expo-notifications/android/.gradle/9.8.1/fileHashes/fileHashes.lock differ
+diff --git a/node_modules/expo-notifications/android/.gradle/9.8.1/gc.properties b/node_modules/expo-notifications/android/.gradle/9.8.1/gc.properties
+new file mode 100644
+index 0000000..e69de29
+diff --git a/node_modules/expo-notifications/android/.gradle/buildOutputCleanup/buildOutputCleanup.lock b/node_modules/expo-notifications/android/.gradle/buildOutputCleanup/buildOutputCleanup.lock
+new file mode 100644
+index 0000000..dd0ad31
+Binary files /dev/null and b/node_modules/expo-notifications/android/.gradle/buildOutputCleanup/buildOutputCleanup.lock differ
+diff --git a/node_modules/expo-notifications/android/.gradle/buildOutputCleanup/cache.properties b/node_modules/expo-notifications/android/.gradle/buildOutputCleanup/cache.properties
+new file mode 100644
+index 0000000..49449d3
+--- /dev/null
++++ b/node_modules/expo-notifications/android/.gradle/buildOutputCleanup/cache.properties
+@@ -0,0 +1,2 @@
++#Fri Dec 04 17:27:47 GMT+01:00 2026
++gradle.version=9.8.1
+diff --git a/node_modules/expo-notifications/android/.gradle/vcs-1/gc.properties b/node_modules/expo-notifications/android/.gradle/vcs-1/gc.properties
+new file mode 100644
+index 0000000..e69de29
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt
+index 769b552..cfa13f6 100644
+--- a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt
++++ b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt
+@@ -119,6 +119,12 @@ open class ExpoNotificationBuilder(
+       builder.setDeleteIntent(NotificationsService.createGroupedNotificationDeletedIntent(context, notification))
+     }
+ 
++    // Wirdan : durée de vie de la notification (data.ttlMin, en minutes). Android la retire
++    // tout seul du volet une fois l'heure passée, même si l'application est fermée.
++    content.body?.optDouble("ttlMin", 0.0)?.takeIf { it > 0 }?.let {
++      builder.setTimeoutAfter((it * 60_000).toLong())
++    }
++
+     if (content.body != null) {
+       // Add body - JSON data - to extras
+       val extras = builder.extras

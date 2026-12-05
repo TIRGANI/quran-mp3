@@ -137,7 +137,7 @@ async function runSync(reason: string) {
       if (existingIds.has(n.id)) continue;
       await Notifications.scheduleNotificationAsync({
         identifier: n.id,
-        content: { title: n.title, body: n.body, data: { url: n.url, kind: n.kind }, sound: 'default' },
+        content: { title: n.title, body: n.body, data: { url: n.url, kind: n.kind, ...(n.ttlMin ? { ttlMin: n.ttlMin } : {}) }, sound: 'default' },
         trigger: toTrigger(n),
       });
     }
@@ -179,7 +179,7 @@ export async function sendTestNotification() {
   await ensureChannels();
   const t = getT();
   await Notifications.scheduleNotificationAsync({
-    content: { title: t.notifTestTitle, body: t.notifTestBody, data: { url: '/settings' }, sound: 'default' },
+    content: { title: t.notifTestTitle, body: t.notifTestBody, data: { url: '/settings', ttlMin: 1 }, sound: 'default' }, // disparaît après 1 min
     trigger: { type: SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, channelId: CHANNEL_IDS.adhan },
   });
 }

@@ -35,5 +35,14 @@ const off = buildPlan(base({ adhanOn: false, adhkarWithPrayers: false }, { wird:
 ok(off.length === 0, 'tout désactivé : plan vide');
 const changed = buildPlan({ ...base(), texts: { ...base().texts, reminder: k => ({ title: k + '!', body: k }) } });
 ok(changed.find(n => n.kind === 'wird')!.id !== p.find(n => n.kind === 'wird')!.id, 'texte changé (langue) → identifiant changé → reprogrammé');
+// Durée de vie : chaque notification disparaît quand elle n'a plus de sens
+const ttl = (kind: string, title?: string) => p.find(n => n.kind === kind && (!title || n.title === title))!.ttlMin;
+ok(ttl('adhan', 'Adhan isha') === 24 * 60 - (18 * 60 + 43) + 6 * 60 + 32, 'adhan Isha 18:43 → disparaît au Fajr suivant 06:32');
+const dhuhr = p.find(n => n.title === 'Adhan dhuhr')!;
+ok(dhuhr.ttlMin === (14 * 60 + 36) - (12 * 60 + 42), 'adhan Dhuhr → disparaît à Asr');
+ok(ttl('morning') === (12 * 60 + 42) - (6 * 60 + 47), 'adhkar du matin → jusqu’à Dhuhr');
+ok(ttl('evening') === (16 * 60 + 55) - (14 * 60 + 51), 'adhkar du soir → jusqu’à Maghrib');
+ok(ttl('wird') === 4 * 60, 'wird 20:00 → jusqu’à minuit');
+ok(p.find(n => n.kind === 'renew')!.ttlMin === undefined, '« ouvrez l’app » reste affichée');
 console.log(fails ? `${fails} ÉCHEC(S)` : 'Tous les tests passent');
 process.exit(fails ? 1 : 0);

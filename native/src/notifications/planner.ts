@@ -21,6 +21,8 @@ export type PlannedNotification = {
   url: string;
   /** Mode alarme Android (setAlarmClock) : jamais retardé par l'économie de batterie */
   alarm: boolean;
+  /** Durée de vie (minutes) : Android retire la notification du volet une fois ce délai passé */
+  ttlMin?: number;
 };
 
 export type SalatName = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
@@ -75,7 +77,7 @@ export function buildPlan(input: PlanInput): PlannedNotification[] {
   const out: PlannedNotification[] = [];
   const make = (n: Omit<PlannedNotification, 'id'>, key: string): PlannedNotification => ({
     ...n,
-    id: `${n.kind}:${key}:${hash(`${n.title}|${n.body}|${n.url}|${n.alarm}|${n.channel}|${JSON.stringify(n.trigger)}`)}`,
+    id: `${n.kind}:${key}:${hash(`${n.title}|${n.body}|${n.url}|${n.alarm}|${n.channel}|${n.ttlMin ?? ''}|${JSON.stringify(n.trigger)}`)}`,
   });
 
   // 1. Rappels à heure fixe : déclencheurs répétés, ils continuent même si l'app n'est jamais rouverte
@@ -85,7 +87,9 @@ export function buildPlan(input: PlanInput): PlannedNotification[] {
     if (!r.on) continue;
     if (withPrayers && (key === 'morning' || key === 'evening')) continue; // calés sur les prières plus bas
     const trigger: Trigger = key === 'kahf' ? { type: 'weekly', weekday: 6, hour: r.hour, minute: r.minute } : { type: 'daily', hour: r.hour, minute: r.minute };
-    out.push(make({ kind: key, channel: 'reminders', trigger, ...texts.reminder(key), url: URLS[key], alarm: false }, key));
+    const untilMidnight = 24 * 60 - (r.hour * 60 + r.minute);
+    const ttlMin = key === 'sleep' ? 6 * 60 : Math.max(60, untilMidnight);
+    out.push(make({ kind: key, channel: 'reminders', trigger, ...texts.reminder(key), url: URLS[key], alarm: false, ttlMin }, key));
   }
 
   // 2. Notifications liées aux horaires de prière : dates précises, jour par jour
@@ -103,6 +107,13 @@ export function buildPlan(input: PlanInput): PlannedNotification[] {
       day.setDate(day.getDate() + d);
       const times = input.timesFor(day);
       if (!times) break;
+      const tomorrow = new Date(day);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const nextFajr = input.timesFor(tomorrow)?.fajr ?? new Date(times.fajr.getTime() + 24 * 3600_000);
+      // Fin de validité : début de la prière suivante (Isha → Fajr du lendemain)
+      const ORDER: SalatName[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+      const endOf = (name: SalatName) => (name === 'isha' ? nextFajr : times[ORDER[ORDER.indexOf(name) + 1]]);
+      const ttlUntil = (from: number, end: Date) => Math.max(5, Math.round((end.getTime() - from) / 60_000));
       const dk = dayKey(day);
       const push = (n: Omit<PlannedNotification, 'id'>, key: string) => {
         if (n.trigger.type !== 'date' || n.trigger.at < now + MIN_LEAD_MS) return;
@@ -113,11 +124,14 @@ export function buildPlan(input: PlanInput): PlannedNotification[] {
         for (const name of Object.keys(prayer.notify) as SalatName[]) {
           if (!prayer.notify[name]) continue;
           const at = times[name].getTime() - prayer.before * 60_000;
-          push({ kind: 'adhan', channel: 'adhan', trigger: { type: 'date', at }, ...texts.adhan(name, times[name]), url: '/adhan', alarm: prayer.alarmMode }, name);
+          push({ kind: 'adhan', channel: 'adhan', trigger: { type: 'date', at }, ...texts.adhan(name, times[name]), url: '/adhan', alarm: prayer.alarmMode, ttlMin: ttlUntil(at, endOf(name)) }, name);
         }
       }
-      if (morning) push({ kind: 'morning', channel: 'reminders', trigger: { type: 'date', at: times.fajr.getTime() + AFTER_PRAYER_MIN * 60_000 }, ...texts.reminder('morning'), url: URLS.morning, alarm: false }, 'morning');
-      if (evening) push({ kind: 'evening', channel: 'reminders', trigger: { type: 'date', at: times.asr.getTime() + AFTER_PRAYER_MIN * 60_000 }, ...texts.reminder('evening'), url: URLS.evening, alarm: false }, 'evening');
+      // Adhkar du matin valables jusqu'à Dhuhr, du soir jusqu'à Maghrib
+      const mAt = times.fajr.getTime() + AFTER_PRAYER_MIN * 60_000;
+      const eAt = times.asr.getTime() + AFTER_PRAYER_MIN * 60_000;
+      if (morning) push({ kind: 'morning', channel: 'reminders', trigger: { type: 'date', at: mAt }, ...texts.reminder('morning'), url: URLS.morning, alarm: false, ttlMin: ttlUntil(mAt, times.dhuhr) }, 'morning');
+      if (evening) push({ kind: 'evening', channel: 'reminders', trigger: { type: 'date', at: eAt }, ...texts.reminder('evening'), url: URLS.evening, alarm: false, ttlMin: ttlUntil(eAt, times.maghrib) }, 'evening');
     }
     // 3. Filet de sécurité : si l'app n'a pas été rouverte (ni rafraîchie en arrière-plan) avant la
     // fin de la période programmée, on prévient l'utilisateur au lieu de se taire.
