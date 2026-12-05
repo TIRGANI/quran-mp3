@@ -174,9 +174,13 @@ async function runSync(reason: string) {
 }
 
 /**
- * Retire du volet les notifications de prière dépassées : on ne garde que la plus récente de chaque
- * type (adhan, adhkar), et rien de plus vieux que 3 h. Appelé à chaque synchronisation (ouverture,
- * retour dans l'app, tâche de fond) et quand une notification arrive app ouverte.
+ * Retire du volet les notifications dont l'heure est passée. Android le fait déjà seul
+ * (setTimeoutAfter), mais certaines surcouches (MIUI / HyperOS…) l'ignorent et iOS ne l'a pas :
+ * ce rangement est le filet de sécurité, à chaque synchronisation (ouverture, retour dans l'app,
+ * tâche de fond) et quand une notification arrive app ouverte.
+ *  - durée de vie connue (data.ttlMin) : retirée dès qu'elle est dépassée ;
+ *  - adhan / adhkar : on ne garde que la plus récente de chaque type ;
+ *  - sans durée de vie (anciennes versions, essai, « ouvrez l'app ») : retirée après 12 h.
  */
 export async function clearPastNotifications() {
   const presented = await Notifications.getPresentedNotificationsAsync();
@@ -187,9 +191,13 @@ export async function clearPastNotifications() {
     if (kind) newest[kind] = Math.max(newest[kind] ?? 0, n.date);
   }
   for (const n of presented) {
-    const kind = String(n.request.content.data?.kind ?? '');
-    if (!['adhan', 'morning', 'evening', 'renew'].includes(kind)) continue;
-    if (n.date < newest[kind] || now - n.date > 3 * 3600_000) await Notifications.dismissNotificationAsync(n.request.identifier);
+    const data = n.request.content.data ?? {};
+    const kind = String(data.kind ?? '');
+    const ttlMin = Number(data.ttlMin) || 0;
+    const age = now - n.date;
+    const expired = ttlMin > 0 ? age > ttlMin * 60_000 : age > 12 * 3600_000;
+    const superseded = ['adhan', 'morning', 'evening', 'renew'].includes(kind) && n.date < newest[kind];
+    if (expired || superseded) await Notifications.dismissNotificationAsync(n.request.identifier).catch(() => {});
   }
 }
 

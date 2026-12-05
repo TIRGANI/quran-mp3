@@ -10,7 +10,7 @@ et elles fonctionnent hors connexion. Les horaires de prière sont calculés sur
 | `planner.ts` | **Pur** : réglages + heure actuelle → liste exacte des notifications voulues (identifiants stables). Aucun appel système, testé par `npm run test:notifications`. |
 | `scheduler.ts` | Compare le plan à ce qui est programmé et applique **seulement l'écart**. Gère les canaux Android, le budget iOS, l'état affiché (`useNotifState`) et enregistre les erreurs. |
 | `permissions.ts` | Autorisation des notifications, alarmes exactes (Android 12+), économie d'énergie par marque. |
-| `background.ts` | Tâche de fond (WorkManager / BGTaskScheduler) qui prolonge la période programmée. |
+| `background.ts` | Tâche de fond horaire (WorkManager / BGTaskScheduler) : prolonge la période programmée et range le volet. |
 | `index.ts` | Démarrage : synchronisation, abonnements aux réglages, retour dans l'app, ouverture au toucher. |
 | `../components/NotificationHealth.tsx` | Carte « état des notifications » : problèmes avec bouton pour les corriger, prochaine notification, essai. |
 
@@ -36,7 +36,9 @@ et elles fonctionnent hors connexion. Les horaires de prière sont calculés sur
   **patch** `patches/expo-notifications+*.patch` (appliqué par `postinstall`) + compilation depuis les
   sources (`package.json` > `expo.autolinking.android.buildFromSource`), sinon Expo utilise l'AAR
   précompilé et le patch est ignoré. Après une mise à jour d'expo-notifications : refaire le patch.
-  iOS n'a pas d'équivalent : `clearPastNotifications` range le volet à chaque ouverture.
+  iOS n'a pas d'équivalent, et certaines surcouches (MIUI / HyperOS) ignorent `setTimeoutAfter` :
+  `clearPastNotifications` retire aussi tout ce qui a dépassé son `ttlMin`, à chaque ouverture et à
+  chaque passage de la tâche de fond (toutes les heures au mieux).
 - **Fuseau horaire** : les déclencheurs sont des instants absolus, donc justes quel que soit le fuseau
   du téléphone ; les heures affichées suivent l'horloge du téléphone. Au Maroc (UTC+1, UTC+0 pendant
   Ramadan), une carte prévient si le téléphone est réglé autrement (`legalOffset` dans lib/prayer.ts).
