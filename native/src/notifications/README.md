@@ -21,11 +21,10 @@ et elles fonctionnent hors connexion. Les horaires de prière sont calculés sur
   par la tâche de fond. Si rien ne rafraîchit, une dernière notification invite à ouvrir l'app.
 - **Rappels à heure fixe** (wird, adhkar, Al-Kahf) : déclencheurs répétés quotidiens / hebdomadaires,
   qui continuent indéfiniment même sans ouvrir l'app.
-- **Précision Android, sans réglage de l'utilisateur** : `USE_EXACT_ALARM` (accordé automatiquement
-  à partir d'Android 13) + `SCHEDULE_EXACT_ALARM` (Android 12, accordé par défaut). Sans eux, Android
-  peut retarder d'une heure. ⚠️ Google Play réserve `USE_EXACT_ALARM` aux applis de type réveil /
-  agenda : si la publication sur Play est refusée pour ça, le retirer — la carte « heure exacte » de
-  `NotificationHealth` prendra alors le relais (demande à l'utilisateur).
+- **Précision Android** : `SCHEDULE_EXACT_ALARM` (accordé par défaut sur Android 12, à demander à
+  partir d'Android 13). Sans lui, Android peut retarder d'une heure. `USE_EXACT_ALARM` est bloqué :
+  Google Play le réserve aux applis de type réveil / agenda. La carte « heure exacte » de
+  `NotificationHealth` (et l'activation de l'adhan) demande l'autorisation à l'utilisateur.
   Quand l'autorisation change, tout est reprogrammé (une alarme garde son mode d'origine).
 - **Mode alarme automatique** (`setAlarmClock`, jamais retardé) sur les marques à économie d'énergie
   agressive (`device.ts`, liste dontkillmyapp.com) ; `alarmMode: null` = automatique, l'utilisateur
