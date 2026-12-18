@@ -1,17 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
-import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { SettingsButton } from '@/components/SettingsButton';
-import { Tip } from '@/components/Tip';
-import { TourTarget } from '@/tour/TourTarget';
-import { ArText, Button, Card, ProgressBar, Row, Screen, Segmented, SurahNumber, Txt } from '@/components/ui';
+import { ArText, Button, Card, ProgressBar, Row, Screen, Segmented, Txt } from '@/components/ui';
 import { SURAHS } from '@/data/surahs';
 import { useIsRTL, useT } from '@/i18n';
 import { fromAbs, WIRD_UNITS, type WirdUnit } from '@/lib/divisions';
-import { firstUnread, GOALS, rangeRead, readCount, streak, surahsDone, today, TOTAL_AYAT, totalRead, useReading } from '@/stores/reading';
+import { firstUnread, GOALS, rangeRead, streak, surahsDone, today, TOTAL_AYAT, totalRead, useReading } from '@/stores/reading';
 import { FONTS, useColors } from '@/theme/colors';
 
 const openReader = (n: number, a?: number) =>
@@ -46,16 +43,17 @@ export default function ReadScreen() {
 
   const header = (
     <View style={{ gap: 14, paddingBottom: 12 }}>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <Txt variant="title" style={{ color: c.primary }}>
-          {t.tabRead}
+      <Row>
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.navigate('/'))} hitSlop={10} accessibilityLabel={t.back}>
+          <Ionicons name={rtl ? 'chevron-forward' : 'chevron-back'} size={26} color={c.text} />
+        </Pressable>
+        <Txt variant="title" style={{ flex: 1, color: c.primary }}>
+          {t.readingProgress}
         </Txt>
         <SettingsButton />
       </Row>
-      <Tip id="read" />
 
       {/* Reprendre */}
-      <TourTarget id="read.resume">
       <Pressable onPress={() => openReader(lastPos?.n ?? 1, lastPos?.a)} accessibilityRole="button">
         <View style={{ backgroundColor: c.hero, borderRadius: 20, padding: 18, gap: 6 }}>
           <Row style={{ justifyContent: 'space-between' }}>
@@ -70,7 +68,6 @@ export default function ReadScreen() {
           <Txt color="rgba(255,255,255,0.75)">{lastPos ? t.surahVerse(SURAHS[lastPos.n - 1].tr, lastPos.a) : SURAHS[0].tr}</Txt>
         </View>
       </Pressable>
-      </TourTarget>
 
       {/* Khatma + objectif du jour */}
       <Row gap={12} style={{ alignItems: 'stretch' }}>
@@ -177,43 +174,12 @@ export default function ReadScreen() {
       />
       <Txt variant="small">{t.savedNote}</Txt>
 
-      <Txt variant="h2" style={{ marginTop: 6 }}>
-        {t.allSurahs}
-      </Txt>
     </View>
   );
 
   return (
     <Screen>
-      <FlashList
-        data={SURAHS}
-        keyExtractor={s => String(s.n)}
-        ListHeaderComponent={header}
-        extraData={read}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24 }}
-        renderItem={({ item: s }) => {
-          const rc = readCount(read, s.n);
-          return (
-            <Pressable
-              onPress={() => openReader(s.n)}
-              accessibilityRole="button"
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 8, borderRadius: 14, backgroundColor: pressed ? c.line : 'transparent' })}>
-              <SurahNumber n={s.n} active={rc === s.verses} />
-              <View style={{ flex: 1, gap: 4 }}>
-                <Txt weight="bold" numberOfLines={1}>
-                  {s.tr}
-                </Txt>
-                {rc > 0 ? (
-                  <ProgressBar value={rc / s.verses} height={4} color={rc === s.verses ? c.success : c.accent} />
-                ) : (
-                  <Txt variant="small">{t.verses(s.verses)}</Txt>
-                )}
-              </View>
-              <ArText numberOfLines={1} style={{ fontSize: 22, fontFamily: FONTS.arabicBold, flexShrink: 0 }}>{s.ar}</ArText>
-            </Pressable>
-          );
-        }}
-      />
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24 }}>{header}</ScrollView>
     </Screen>
   );
 }

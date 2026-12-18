@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { CustomTaskForm } from '@/components/CustomTaskForm';
+import { SettingsButton } from '@/components/SettingsButton';
 import { TaskRow } from '@/components/TaskRow';
 import { Button, Card, ProgressBar, Row, Screen, Toggle, Txt } from '@/components/ui';
 import { TASKS } from '@/data/tasks';
@@ -45,9 +46,6 @@ export default function TodayScreen() {
           alignSelf: 'center',
         }}>
         <Row style={{ justifyContent: 'space-between' }}>
-          <Pressable onPress={() => router.back()} hitSlop={10} accessibilityLabel={t.back}>
-            <Ionicons name={rtl ? 'chevron-forward' : 'chevron-back'} size={26} color={c.text} />
-          </Pressable>
           <Txt
             variant="title"
             style={{
@@ -57,6 +55,7 @@ export default function TodayScreen() {
             }}>
             {t.todayTitle}
           </Txt>
+          <SettingsButton />
         </Row>
         <Txt variant="small">{t.todaySubtitle}</Txt>
 

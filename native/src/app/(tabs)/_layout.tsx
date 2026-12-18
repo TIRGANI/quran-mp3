@@ -33,11 +33,11 @@ export default function TabsLayout() {
       }}>
       <Tabs.Screen
         name="index"
-        options={{ title: t.tabListen, tabBarIcon: ({ color, size }) => <Ionicons name="headset" color={color as string} size={size} /> }}
+        options={{ title: t.tabQuran, tabBarIcon: ({ color, size }) => <Ionicons name="book" color={color as string} size={size} /> }}
       />
       <Tabs.Screen
-        name="read"
-        options={{ title: t.tabRead, tabBarIcon: ({ color, size }) => <Ionicons name="book" color={color as string} size={size} /> }}
+        name="today"
+        options={{ title: t.tabToday, tabBarIcon: ({ color, size }) => <Ionicons name="checkmark-done-circle" color={color as string} size={size} /> }}
       />
       <Tabs.Screen
         name="hifdh"

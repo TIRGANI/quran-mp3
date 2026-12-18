@@ -30,6 +30,8 @@ type SettingsState = {
   reminders: Record<ReminderKey, Reminder>;
   /** Bulle de dhikr par-dessus les autres applis (Android) */
   dhikr: { on: boolean; freq: DhikrFreq };
+  /** Onglet Coran : écouter ou lire (la même liste de sourates) */
+  quranMode: 'listen' | 'read';
   /** Présentation du premier lancement déjà vue */
   onboarded: boolean;
   /** Astuces déjà fermées, par écran */
@@ -50,6 +52,7 @@ export const useSettings = create<SettingsState>()(
       autoSave: true, // comme sur le site : la sourate écoutée et la suivante restent disponibles hors connexion
       reminders: DEFAULT_REMINDERS,
       dhikr: { on: false, freq: 'medium' },
+      quranMode: 'listen',
       onboarded: false,
       seenTips: {},
       set: patch => set(patch),

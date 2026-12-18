@@ -15,6 +15,7 @@ export type TourKey =
   | 'tafsir'
   | 'options'
   | 'back'
+  | 'tabToday'
   | 'tabHifdh'
   | 'tabAdhkar'
   | 'tabRuqya'
@@ -40,13 +41,14 @@ export const STEPS: TourStep[] = [
   { key: 'surah', target: 'listen.surah', waitFor: 'played' },
   { key: 'miniplayer', target: 'miniplayer', optional: true },
   { key: 'download', target: 'listen.download', optional: true },
-  { key: 'tabRead', target: 'tab.read', waitFor: 'tab:read', onNext: () => router.navigate('/read') },
+  { key: 'tabRead', target: 'quran.read', waitFor: 'mode:read', onNext: () => useSettings.getState().set({ quranMode: 'read' }) },
   { key: 'resume', target: 'read.resume', waitFor: 'reader:open', onNext: () => router.push({ pathname: '/reader/[surah]', params: { surah: '1' } }) },
   { key: 'verses', target: 'reader.verses', waitFor: 'verse:selected', optional: true },
   { key: 'actions', target: 'reader.actions', optional: true },
   { key: 'tafsir', target: 'reader.tafsir', optional: true },
   { key: 'options', target: 'reader.options', optional: true },
   { key: 'back', target: 'reader.back', waitFor: 'reader:close', onNext: () => router.back(), optional: true },
+  { key: 'tabToday', target: 'tab.today' },
   { key: 'tabHifdh', target: 'tab.hifdh' },
   { key: 'tabAdhkar', target: 'tab.adhkar' },
   { key: 'tabAdhan', target: 'tab.adhan' },
@@ -56,6 +58,7 @@ export const STEPS: TourStep[] = [
 
 export function startTour() {
   router.navigate('/');
+  useSettings.getState().set({ quranMode: 'listen' });
   useTour.setState({ active: true, step: 0 });
 }
 
