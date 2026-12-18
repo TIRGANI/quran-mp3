@@ -22,8 +22,8 @@ import { useSettings } from '@/stores/settings';
 import { TourOverlay } from '@/tour/TourOverlay';
 import { useIsDark, useColors } from '@/theme/colors';
 
-/** Onglets dont le haut est vert foncé, même en thème clair : icônes de la barre d'état en blanc */
-const HERO_TABS = ['/adhan', '/hifdh', '/ruqya'];
+/** Écrans dont le haut est vert foncé, même en thème clair : icônes de la barre d'état en blanc */
+const HERO_TABS = ['/adhan', '/hifdh', '/ruqya', '/qibla'];
 
 installCrashGuard(); // une erreur ne ferme plus l'app : écran de reprise à la place
 SplashScreen.preventAutoHideAsync();
@@ -65,6 +65,7 @@ export default function RootLayout() {
             <Stack.Screen name="reciters" options={{ presentation: 'modal' }} />
             <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="read" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="qibla" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="feedback" options={{ presentation: 'modal' }} />
           </Stack>
           <Toast />

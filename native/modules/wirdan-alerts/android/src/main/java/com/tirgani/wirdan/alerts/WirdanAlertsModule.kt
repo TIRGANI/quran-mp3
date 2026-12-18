@@ -13,8 +13,29 @@ class WirdanAlertsModule : Module() {
   private val context: Context
     get() = requireNotNull(appContext.reactContext) { "React context indisponible" }
 
+  private var compass: Compass? = null
+
+  @Suppress("DEPRECATION")
+  private fun displayRotation(): Int = appContext.currentActivity?.windowManager?.defaultDisplay?.rotation ?: 0
+
   override fun definition() = ModuleDefinition {
     Name("WirdanAlerts")
+
+    Events("onHeading")
+
+    /** Boussole de la Qibla ; false si le téléphone n'en a pas */
+    Function("startCompass") { lat: Double, lng: Double ->
+      val cmp = compass ?: Compass(context, ::displayRotation) { heading, accuracy ->
+        sendEvent("onHeading", mapOf("heading" to heading, "accuracy" to accuracy))
+      }.also { compass = it }
+      cmp.start(lat, lng)
+    }
+
+    Function("stopCompass") { compass?.stop() }
+
+    OnActivityEntersBackground { compass?.pause() }
+    OnActivityEntersForeground { compass?.let { if (it.wanted) it.resume() } }
+    OnDestroy { compass?.stop() }
 
     /** Textes natifs dans la langue de l'app (bouton « Arrêter », noms des canaux) */
     Function("setLabels") { labels: Map<String, String> ->

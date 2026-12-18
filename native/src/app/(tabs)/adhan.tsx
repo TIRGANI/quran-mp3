@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Card, Chip, Row, Segmented, Txt, Toggle } from '@/components/ui';
 import { useIsRTL, useT } from '@/i18n';
 import { CITIES, fmtClock, fmtOffset, hijriDate, legalOffset, locateMe, METHODS, nextPrayer, PRAYER_ICONS, PRAYERS, prevPrayer, SALAT, timesFor, usePrayer, type AdhanSound, type PrayerName, type SalatName } from '@/lib/prayer';
+import { kaabaDistance, qiblaBearing } from '@/lib/qibla';
 import { toast } from '@/lib/toast';
 import { AdhanVoicePicker } from '@/components/AdhanVoicePicker';
 import { NotificationHealth } from '@/components/NotificationHealth';
@@ -77,8 +79,19 @@ export default function AdhanScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: c.hero }}>
-        <View style={{ alignItems: 'center', paddingTop: 10, paddingHorizontal: 60 }}>
-          <SettingsButton onHero size={40} style={[{ position: 'absolute', top: 6, zIndex: 1 }, rtl ? { left: 12 } : { right: 12 }]} />
+        <View style={{ alignItems: 'center', paddingTop: 10, paddingHorizontal: 106 }}>
+          {/* Qibla et paramètres, côte à côte */}
+          <View style={[{ position: 'absolute', top: 6, zIndex: 1, gap: 8, flexDirection: rtl ? 'row' : 'row-reverse', direction: 'ltr' }, rtl ? { left: 12 } : { right: 12 }]}>
+            <SettingsButton onHero size={40} />
+            <Pressable
+              onPress={() => router.push('/qibla')}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel={t.qiblaTitle}
+              style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accent, opacity: pressed ? 0.7 : 1 })}>
+              <Ionicons name="compass" size={24} color={c.primaryDark} />
+            </Pressable>
+          </View>
           <Text style={{ fontFamily: FONTS.arabicBold, fontSize: 21, lineHeight: 36, color: '#fff' }}>مواقيت الصلاة</Text>
           {hijri && (
             <Txt variant="small" color="rgba(255,255,255,0.7)">
@@ -156,6 +169,19 @@ export default function AdhanScreen() {
                   />
                 ))}
               </View>
+            </>
+          )}
+          {p.place && !showCities && (
+            <>
+              <View style={{ height: 1, backgroundColor: c.line }} />
+              <Pressable onPress={() => router.push('/qibla')} accessibilityRole="button" hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Ionicons name="compass" size={20} color={c.accentStrong} />
+                <Txt weight="bold" style={{ flex: 1 }}>
+                  {t.qiblaTitle}
+                </Txt>
+                <Txt variant="small">{`${Math.round(qiblaBearing(p.place))}° · ${t.km(Math.round(kaabaDistance(p.place)))}`}</Txt>
+                <Ionicons name={rtl ? 'chevron-back' : 'chevron-forward'} size={18} color={c.accentStrong} />
+              </Pressable>
             </>
           )}
         </Card>

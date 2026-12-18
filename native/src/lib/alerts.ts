@@ -34,6 +34,10 @@ type WirdanAlerts = {
   isAdhanPlaying(): boolean;
   setDhikr(cfg: DhikrConfig): void;
   showDhikr(text: string): boolean;
+  /** Boussole (écran Qibla) : cap vrai en degrés, précision 0 à 3 ; false si le téléphone n'en a pas */
+  startCompass?(lat: number, lng: number): boolean;
+  stopCompass?(): void;
+  addListener?(event: 'onHeading', cb: (e: { heading: number; accuracy: number }) => void): { remove(): void };
   canDrawOverlays(): boolean;
   openOverlaySettings(): void;
   /** Tâches du jour pour les widgets (jour en cours + lendemain) */

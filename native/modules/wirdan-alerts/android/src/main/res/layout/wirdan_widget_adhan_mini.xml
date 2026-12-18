@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget « Adhan » au plus petit (2 × 1) : texte sur deux lignes, astre au bout -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layoutDirection="rtl" android:layout_width="match_parent" android:layout_height="match_parent">
+  <ImageView android:id="@+id/sky" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/wirdan_widget_sky_preview" android:importantForAccessibility="no" />
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="vertical" android:paddingStart="14dp" android:paddingEnd="14dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+      <TextView android:id="@+id/name" android:shadowColor="#99000000" android:shadowRadius="4" android:shadowDy="1" android:text="العصر" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#FFFFFFFF" android:textSize="15sp" android:textStyle="bold" />
+      <TextView android:id="@+id/time" android:shadowColor="#99000000" android:shadowRadius="4" android:shadowDy="1" android:text="16:12" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#FFFFE9B8" android:textSize="13sp" android:textStyle="bold" android:layout_marginStart="6dp" />
+    </LinearLayout>
+    <Chronometer android:id="@+id/countdown" android:shadowColor="#99000000" android:shadowRadius="4" android:shadowDy="1" android:format="بعد %s" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="#FFFFFFFF" android:textSize="11sp" />
+  </LinearLayout>
+</FrameLayout>

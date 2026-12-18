@@ -34,7 +34,7 @@ export function syncPrayerWidget() {
     days.push({
       key: dayKey(d),
       hijri: hijriDate(d, lang) ?? '',
-      times: Object.fromEntries(SALAT.map(n => [n, times[n].getTime()])),
+      times: Object.fromEntries([...SALAT, 'sunrise' as const].map(n => [n, times[n].getTime()])),
     });
   }
   Alerts.setPrayerWidget({
