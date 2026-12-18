@@ -6,8 +6,8 @@
     <TextView android:id="@+id/state" android:text="مستعجلة" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#FFFFFFFF" android:textSize="12sp" android:textStyle="bold" android:textAlignment="viewStart" />
     <TextView android:id="@+id/title" android:text="صلاة العصر" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:maxLines="3" android:ellipsize="end" android:textColor="#FFFFFFFF" android:textSize="18sp" android:textStyle="bold" android:textAlignment="viewStart" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-      <TextView android:id="@+id/sub" android:text="3 / 12" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="2" android:textColor="#E6FFFFFF" android:textSize="11sp" android:textAlignment="viewStart" />
-      <ImageView android:id="@+id/check" android:layout_width="40dp" android:layout_height="40dp" android:padding="4dp" android:src="@drawable/wirdan_ic_unchecked" android:contentDescription="✓" />
+      <TextView android:id="@+id/sub" android:text="&#x2066;3 / 12&#x2069;" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="2" android:textColor="#E6FFFFFF" android:textSize="11sp" android:textAlignment="viewStart" />
+      <ImageView android:id="@+id/check" android:layout_width="40dp" android:layout_height="40dp" android:padding="4dp" android:background="@drawable/wirdan_widget_round_ripple" android:src="@drawable/wirdan_ic_unchecked" android:contentDescription="✓" />
     </LinearLayout>
   </LinearLayout>
 </FrameLayout>

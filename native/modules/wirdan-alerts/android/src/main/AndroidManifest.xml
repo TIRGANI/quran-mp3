@@ -40,5 +40,20 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/wirdan_widget_next_info" />
     </receiver>
+    <!-- Widget « Adhan » : prochaine prière et horaires du jour -->
+    <receiver android:name="com.tirgani.wirdan.alerts.AdhanWidget" android:exported="false" android:label="@string/wirdan_widget_adhan">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/wirdan_widget_adhan_info" />
+    </receiver>
+    <!-- Widget « Adhkar » : séance du moment avec compteur ; texte défilant fourni par AdhkarTextService -->
+    <service android:name="com.tirgani.wirdan.alerts.AdhkarTextService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
+    <receiver android:name="com.tirgani.wirdan.alerts.AdhkarWidget" android:exported="false" android:label="@string/wirdan_widget_adhkar">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/wirdan_widget_adhkar_info" />
+    </receiver>
   </application>
 </manifest>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pastille translucide avec onde au toucher -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#55FFE7A8">
+  <item android:drawable="@drawable/wirdan_widget_chip" />
+</ripple>

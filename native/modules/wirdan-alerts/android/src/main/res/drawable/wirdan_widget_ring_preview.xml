@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aperçu statique de l'anneau du compteur -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="56dp" android:height="56dp" android:viewportWidth="56" android:viewportHeight="56">
+  <path android:pathData="M28,28m-21,0a21,21 0,1 1,42 0a21,21 0,1 1,-42 0" android:fillColor="#FFD4AF5F" />
+  <path android:pathData="M28,28m-24,0a24,24 0,1 1,48 0a24,24 0,1 1,-48 0" android:strokeColor="#33FFFFFF" android:strokeWidth="4.5" android:fillColor="#00000000" />
+  <path android:pathData="M28,4 A24,24 0 0,1 50.8,35.4" android:strokeColor="#FFFFE7A8" android:strokeWidth="4.5" android:strokeLineCap="round" android:fillColor="#00000000" />
+</vector>

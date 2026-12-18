@@ -85,6 +85,12 @@ et elles fonctionnent hors connexion. Les horaires de prière sont calculés sur
 - Widgets Android (`TaskWidgets.kt`) : la liste est une `ListView` défilante remplie par `TaskListService` ;
   ils recalculent l'état eux-mêmes et se recolorent à chaque
   transition (alarme non réveillante). Une case cochée depuis le widget est récupérée par l'app au retour.
+- Widget « Adhan » (`AdhanWidget.kt`, `lib/prayerWidget.ts`) : l'app envoie les horaires d'hier + 8 jours ;
+  le widget choisit la prochaine prière, le compte à rebours est un `Chronometer` (avance sans l'app) et
+  une alarme non réveillante le redessine à l'heure de chaque prière. Appui → onglet Adhan.
+- Widget « Adhkar » (`AdhkarWidget.kt`, `lib/adhkarWidget.ts`) : séance selon l'heure (Fajr→Dhuhr matin,
+  Dhuhr→Asr après la prière, Asr→Isha soir, Isha→Fajr coucher), dhikr en cours, compteur ‹ › et ↺.
+  Compteurs partagés : l'app envoie les siens (font foi), ceux touchés dans le widget sont repris au retour.
 
 ## Ajouter un type de notification
 

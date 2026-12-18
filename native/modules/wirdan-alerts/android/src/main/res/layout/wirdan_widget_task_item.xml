@@ -7,6 +7,6 @@
       <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#FFFFFFFF" android:textSize="14sp" android:textStyle="bold" android:textAlignment="viewStart" />
       <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="11sp" android:textAlignment="viewStart" />
     </LinearLayout>
-    <ImageView android:id="@+id/check" android:layout_width="44dp" android:layout_height="match_parent" android:paddingHorizontal="9dp" android:src="@drawable/wirdan_ic_unchecked" android:contentDescription="✓" />
+    <ImageView android:id="@+id/check" android:layout_width="44dp" android:layout_height="match_parent" android:paddingHorizontal="9dp" android:background="@drawable/wirdan_widget_round_ripple" android:src="@drawable/wirdan_ic_unchecked" android:contentDescription="✓" />
   </LinearLayout>
 </FrameLayout>

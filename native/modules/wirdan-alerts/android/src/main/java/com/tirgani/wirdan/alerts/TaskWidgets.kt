@@ -60,6 +60,12 @@ object TaskModel {
 
   fun hasDone(ctx: Context, day: String) = prefs(ctx).contains("done:$day")
 
+  /** Coche (sans décocher si c'est déjà fait) */
+  fun setDone(ctx: Context, day: String, id: String) {
+    val d = done(ctx, day)
+    if (d.add(id)) prefs(ctx).edit().putString("done:$day", JSONArray(d.toList()).toString()).apply()
+  }
+
   fun toggle(ctx: Context, day: String, id: String) {
     val d = done(ctx, day)
     if (!d.remove(id)) d.add(id)
@@ -137,6 +143,9 @@ object TaskWidgets {
     val wm = AppWidgetManager.getInstance(ctx)
     TodayWidget().onUpdate(ctx, wm, wm.getAppWidgetIds(ComponentName(ctx, TodayWidget::class.java)))
     NextTaskWidget().onUpdate(ctx, wm, wm.getAppWidgetIds(ComponentName(ctx, NextTaskWidget::class.java)))
+    // Le widget Adhan montre aussi les prières cochées, le widget Adhkar les séances validées
+    AdhanWidget.refreshAll(ctx)
+    AdhkarWidget.refreshAll(ctx)
     scheduleRefresh(ctx)
   }
 
@@ -218,7 +227,6 @@ class TodayWidget : AppWidgetProvider() {
     val v = RemoteViews(ctx.packageName, R.layout.wirdan_widget_today)
     val labels = TaskModel.labels(ctx)
     v.setInt(R.id.root, "setLayoutDirection", TaskWidgets.direction(labels))
-    v.setInt(R.id.bg, "setColorFilter", BG)
     v.setTextViewText(R.id.header, labels.optString("title", "مهامّي اليوم"))
     v.setOnClickPendingIntent(R.id.headerRow, TaskWidgets.openApp(ctx))
     // Adaptateur : une URI différente par widget, sinon Android partage la même liste en cache

@@ -10,7 +10,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { player as mainPlayer } from '@/audio/player';
 import { Button, ProgressBar, Txt } from '@/components/ui';
 import { arNum, useIsRTL, useT } from '@/i18n';
-import { chapterProgress, getChapter, useAdhkar, useCount, type Dhikr } from '@/lib/adhkar';
+import { chapterProgress, getChapter, useAdhkar, useCount, type Chapter, type Dhikr } from '@/lib/adhkar';
+import { currentSessionId, SESSION_CHAPTER } from '@/lib/adhkarWidget';
+import { useTasks } from '@/lib/tasks';
+import { adhkarTask, finishAdhkar } from '@/lib/today';
 import { toast } from '@/lib/toast';
 import { FONTS, useColors } from '@/theme/colors';
 
@@ -32,6 +35,10 @@ export default function AdhkarChapterScreen() {
   const audio = useAudioPlayer(null);
   const status = useAudioPlayerStatus(audio);
   const [playingId, setPlayingId] = useState<number | null>(null);
+
+  // Tâche du jour liée (matin, soir, coucher…) : cochée par « أنهيت » même sans tout réciter
+  const task = ch ? adhkarTask(ch.id) : null;
+  const taskDone = useTasks(s => (task ? (s.done[task.key]?.includes(task.id) ?? false) : false));
 
   if (!ch) return null;
   const p = chapterProgress(ch, counts, day);
@@ -87,6 +94,27 @@ export default function AdhkarChapterScreen() {
             )}
           </View>
           <ProgressBar value={p.totalReps ? p.reps / p.totalReps : 0} height={6} color={complete ? c.success : c.accent} style={{ backgroundColor: 'rgba(255,255,255,0.15)' }} />
+          {task && !complete && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Txt variant="small" color="rgba(255,255,255,0.7)" style={{ flex: 1 }}>
+                {taskDone ? `✓ ${t.adhkarFinished}` : t.adhkarFinishHint}
+              </Txt>
+              {!taskDone && (
+                <Pressable
+                  onPress={() => {
+                    haptic(Haptics.ImpactFeedbackStyle.Medium);
+                    if (finishAdhkar(ch.id)) toast(t.allDone);
+                  }}
+                  accessibilityRole="button"
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 33, backgroundColor: c.success }}>
+                  <Ionicons name="checkmark" size={14} color="#fff" />
+                  <Txt variant="label" color="#fff">
+                    {t.adhkarFinish}
+                  </Txt>
+                </Pressable>
+              )}
+            </View>
+          )}
         </View>
       </SafeAreaView>
 
@@ -107,14 +135,14 @@ export default function AdhkarChapterScreen() {
           </View>
         }
         renderItem={({ item: d, index }) => (
-          <DhikrCard d={d} index={index} playing={playingId === d.id && status.playing} onPlay={() => play(d)} onComplete={() => goToNext(index)} />
+          <DhikrCard chapter={ch} d={d} index={index} playing={playingId === d.id && status.playing} onPlay={() => play(d)} onComplete={() => goToNext(index)} />
         )}
       />
     </View>
   );
 }
 
-function DhikrCard({ d, index, playing, onPlay, onComplete }: { d: Dhikr; index: number; playing: boolean; onPlay: () => void; onComplete: () => void }) {
+function DhikrCard({ chapter, d, index, playing, onPlay, onComplete }: { chapter: Chapter; d: Dhikr; index: number; playing: boolean; onPlay: () => void; onComplete: () => void }) {
   const c = useColors();
   const t = useT();
   const count = useCount(d.id);
@@ -124,6 +152,9 @@ function DhikrCard({ d, index, playing, onPlay, onComplete }: { d: Dhikr; index:
 
   const onCount = () => {
     if (done) return;
+    // Chapitre d'une séance du jour (matin, soir…) : compté dans la séance de l'heure
+    const cur = currentSessionId();
+    if (SESSION_CHAPTER[cur.id] === chapter.id) useAdhkar.getState().claim(chapter, cur.key);
     increment(d);
     const finished = count + 1 >= d.repeat;
     haptic(finished ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Light);

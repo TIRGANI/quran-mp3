@@ -36,6 +36,12 @@ type WirdanAlerts = {
   setTasks(payload: { days: unknown[]; done: Record<string, string[]>; labels: Record<string, string> }): void;
   /** Tâches cochées (y compris depuis un widget) pour un jour, null si inconnu */
   getTaskDone(day: string): string[] | null;
+  /** Horaires des prochains jours pour le widget Adhan (absent avant la 2.7.1) */
+  setPrayerWidget?(payload: { days: unknown[]; labels: Record<string, unknown> }): void;
+  /** Widget Adhkar : séances, textes, et compteurs partagés avec l'app */
+  setAdhkarWidget?(payload: { sessions: unknown[]; choices: unknown[]; chapters: Record<string, unknown[]>; labels: Record<string, string> }): void;
+  setAdhkarCounts?(day: string, counts: Record<string, number>, owners: Record<string, string>, streak: number): void;
+  getAdhkarCounts?(): { day: string; counts: Record<string, number> } | null;
 };
 
 export const Alerts = Platform.OS === 'android' ? requireOptionalNativeModule<WirdanAlerts>('WirdanAlerts') : null;

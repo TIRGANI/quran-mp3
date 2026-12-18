@@ -17,7 +17,22 @@ export function TodayCard() {
   const now = useNow();
   const { plan, sorted } = useTodayPlan(now);
   const toggle = useTasks(s => s.toggle);
-  if (!plan) return null;
+  if (!plan)
+    return (
+      <Pressable
+        onPress={() => router.navigate('/adhan')}
+        accessibilityRole="button"
+        style={{ gap: 6, backgroundColor: c.surface, borderRadius: 18, borderWidth: 1, borderColor: c.line, padding: 12 }}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <Row gap={6}>
+            <Ionicons name="checkbox" size={18} color={c.accentStrong} />
+            <Txt weight="bold">{t.todayTitle}</Txt>
+          </Row>
+          <Ionicons name={rtl ? 'chevron-back' : 'chevron-forward'} size={16} color={c.accentStrong} />
+        </Row>
+        <Txt variant="small">{t.todayNoPlace}</Txt>
+      </Pressable>
+    );
   const doneN = sorted.filter(x => x.state === 'done').length;
   const top = sorted.filter(x => x.state !== 'done' && x.state !== 'later').slice(0, 2);
   return (

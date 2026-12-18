@@ -113,6 +113,37 @@ function tickNow(id: string) {
   if (!useTasks.getState().done[key]?.includes(id)) useTasks.getState().toggle(key, id, true);
 }
 
+/**
+ * Tâche du jour liée à un chapitre d'adhkar. Le chapitre 27 sert au matin et au soir : celui dont
+ * c'est l'heure, sinon le dernier commencé.
+ */
+export function adhkarTask(chapterId: number, prefer?: string): { key: string; id: string } | null {
+  const plan = planFor(currentDay(new Date(), tf));
+  if (!plan) return null;
+  const now = Date.now();
+  const has = (id: string) => plan.tasks.find(x => x.id === id);
+  let id: string | undefined;
+  // Séance choisie à l'écran (matin, soir…) : sa tâche, si elle existe aujourd'hui
+  if (prefer && has(prefer)) id = prefer;
+  else if (chapterId === 27) {
+    const open = ['morning', 'evening'].map(has).find(x => x && now >= x.start && now < x.end);
+    const evening = has('evening');
+    id = open?.id ?? (evening && now >= evening.start ? 'evening' : has('morning') ? 'morning' : undefined);
+  } else {
+    const tid = ADHKAR_TASKS[chapterId];
+    id = tid && has(tid) ? tid : undefined;
+  }
+  return id ? { key: plan.key, id } : null;
+}
+
+/** « J'ai terminé » : coche la tâche sans exiger chaque dhikr (on n'est pas obligé de tous les réciter). */
+export function finishAdhkar(chapterId: number, prefer?: string): boolean {
+  const task = adhkarTask(chapterId, prefer);
+  if (!task) return false;
+  if (!useTasks.getState().done[task.key]?.includes(task.id)) useTasks.getState().toggle(task.key, task.id, true);
+  return true;
+}
+
 function checkAdhkar() {
   const { counts, day } = useAdhkar.getState();
   for (const id of [27, 28, 25, 129]) {

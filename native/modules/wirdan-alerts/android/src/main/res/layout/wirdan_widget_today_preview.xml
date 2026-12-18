@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Aperçu statique du widget « Mes tâches du jour » (liste des widgets du lanceur) -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layoutDirection="rtl" android:layout_width="match_parent" android:layout_height="match_parent">
-  <ImageView android:id="@+id/bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/wirdan_widget_bg" android:scaleType="fitXY" android:tint="#FF0E2A1E" />
+  <ImageView android:id="@+id/bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/wirdan_widget_adhan_bg" android:scaleType="fitXY" />
   <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
       <TextView android:id="@+id/header" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="#FFD4AF5F" android:textSize="16sp" android:textStyle="bold" android:textAlignment="viewStart" android:text="مهامّي اليوم" />
-      <TextView android:id="@+id/count" android:text="1 / 3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" />
+      <TextView android:id="@+id/count" android:text="&#x2066;1 / 3&#x2069;" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" />
     </LinearLayout>
     <ProgressBar android:id="@+id/progress" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="6dp" android:max="1" android:progress="0" android:progressTint="#FF3FAE6E" android:progressBackgroundTint="#33FFFFFF" />
     <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:textColor="#FFFFFFFF" android:textSize="14sp" android:visibility="gone" />

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aperçu statique de la courbe du jour (liste des widgets) ; le vrai graphique est dessiné par AdhanWidget.kt -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:autoMirrored="true" android:width="300dp" android:height="34dp" android:viewportWidth="300" android:viewportHeight="34">
+  <path android:pathData="M30,28 Q150,-14 270,28" android:strokeColor="#40FFFFFF" android:strokeWidth="2" android:fillColor="#00000000" />
+  <path android:pathData="M30,28 Q90,7 150,7" android:strokeColor="#FFD4AF5F" android:strokeWidth="2.5" android:fillColor="#00000000" />
+  <path android:pathData="M30,28m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" android:fillColor="#FFD4AF5F" />
+  <path android:pathData="M90,14m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" android:fillColor="#FFD4AF5F" />
+  <path android:pathData="M150,7m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0" android:fillColor="#FFFFE7A8" />
+  <path android:pathData="M210,14m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" android:fillColor="#66FFFFFF" />
+  <path android:pathData="M270,28m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" android:fillColor="#66FFFFFF" />
+</vector>

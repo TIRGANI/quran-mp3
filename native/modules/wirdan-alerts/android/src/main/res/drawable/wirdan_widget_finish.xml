@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bouton « أنهيت » du widget Adhkar : vert, avec onde au toucher -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#55FFFFFF">
+  <item>
+    <shape android:shape="rectangle"><solid android:color="#FF2E8B57" /><corners android:radius="13dp" /></shape>
+  </item>
+</ripple>

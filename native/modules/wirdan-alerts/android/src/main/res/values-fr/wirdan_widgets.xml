@@ -4,4 +4,8 @@
   <string name="wirdan_widget_today_desc">Prières, adhkar, jeûne, classés par urgence</string>
   <string name="wirdan_widget_next">Prochaine tâche</string>
   <string name="wirdan_widget_next_desc">La tâche la plus importante maintenant ; sa couleur change avec le temps</string>
+  <string name="wirdan_widget_adhan">Adhan</string>
+  <string name="wirdan_widget_adhan_desc">Prochaine prière, temps restant et horaires du jour</string>
+  <string name="wirdan_widget_adhkar">Adhkar</string>
+  <string name="wirdan_widget_adhkar_desc">Adhkar du matin, du soir et du coucher au bon moment, avec compteur</string>
 </resources>

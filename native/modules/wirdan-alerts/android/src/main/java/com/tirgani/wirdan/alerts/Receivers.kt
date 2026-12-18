@@ -57,6 +57,8 @@ class RescheduleReceiver : BroadcastReceiver() {
         Alarms.scheduleAdhans(ctx)
         Alarms.scheduleDhikr(ctx)
         TaskWidgets.refreshAll(ctx)
+        AdhanWidget.refreshAll(ctx)
+        AdhkarWidget.refreshAll(ctx)
       }
     }
   }

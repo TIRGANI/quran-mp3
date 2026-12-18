@@ -14,6 +14,8 @@ import { CrashScreen } from '@/components/CrashScreen';
 import { Onboarding } from '@/components/Onboarding';
 import { installCrashGuard, recordError, useCrash } from '@/lib/crash';
 import { Toast } from '@/components/Toast';
+import { startAdhkarWidget } from '@/lib/adhkarWidget';
+import { startPrayerWidget } from '@/lib/prayerWidget';
 import { startTasks } from '@/lib/today';
 import { startNotifications } from '@/notifications';
 import { useSettings } from '@/stores/settings';
@@ -36,7 +38,9 @@ export default function RootLayout() {
     if (!ready) return;
     SplashScreen.hideAsync();
     // Tâches du jour : cases cochées automatiquement et widgets
+    startAdhkarWidget();
     startTasks();
+    startPrayerWidget();
     // Notifications : synchronisation, rafraîchissement de fond, ouverture au toucher
     return startNotifications();
   }, [ready]);

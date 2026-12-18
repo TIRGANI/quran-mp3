@@ -69,6 +69,30 @@ class WirdanAlertsModule : Module() {
       if (TaskModel.hasDone(context, day)) TaskModel.done(context, day).toList() else null
     }
 
+    /** Horaires des prochains jours pour le widget Adhan (JSON : jours, textes) */
+    Function("setPrayerWidget") { payload: Map<String, Any?> ->
+      PrayerModel.setPayload(context, org.json.JSONObject(payload).toString())
+      AdhanWidget.refreshAll(context)
+    }
+
+    /** Séances et textes des adhkar pour le widget (JSON : séances, chapitres, textes) */
+    Function("setAdhkarWidget") { payload: Map<String, Any?> ->
+      AdhkarModel.setPayload(context, org.json.JSONObject(payload).toString())
+      AdhkarWidget.refreshAll(context)
+    }
+
+    /** Compteurs de l'app (font foi) */
+    Function("setAdhkarCounts") { day: String, counts: Map<String, Int>, owners: Map<String, String>, streak: Int ->
+      AdhkarModel.setCounts(context, day, counts.mapKeys { it.key.toInt() }, owners.mapKeys { it.key.toInt() })
+      AdhkarModel.setStreak(context, streak)
+      AdhkarWidget.refreshAll(context)
+    }
+
+    /** Compteurs touchés depuis le widget et pas encore repris : { day, counts } ou null */
+    Function("getAdhkarCounts") {
+      AdhkarModel.pending(context)?.let { (day, counts) -> mapOf("day" to day, "counts" to counts.mapKeys { it.key.toString() }) }
+    }
+
     Function("canDrawOverlays") { DhikrBubble.canDraw(context) }
 
     /** Ouvre l'écran système « Afficher par-dessus d'autres applis » pour Wirdan */
