@@ -4,6 +4,8 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { SettingsButton } from '@/components/SettingsButton';
+import { DhikrBubbleCard } from '@/components/DhikrBubbleCard';
 import { Tip } from '@/components/Tip';
 import { ProgressBar, Row, Screen, Txt } from '@/components/ui';
 import { useIsRTL, useT } from '@/i18n';
@@ -22,13 +24,17 @@ export default function AdhkarScreen() {
 
   const header = (
     <View style={{ gap: 14, paddingBottom: 12 }}>
-      <View>
-        <Txt variant="title" style={{ color: c.primary }}>
-          {t.adhkarTitle}
-        </Txt>
-        <Txt variant="small">{t.adhkarSubtitle}</Txt>
-      </View>
+      <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <View style={{ flex: 1 }}>
+          <Txt variant="title" style={{ color: c.primary }}>
+            {t.adhkarTitle}
+          </Txt>
+          <Txt variant="small">{t.adhkarSubtitle}</Txt>
+        </View>
+        <SettingsButton />
+      </Row>
       <Tip id="adhkar" />
+      <DhikrBubbleCard />
       <Pressable
         onPress={() => router.navigate('/ruqya')}
         accessibilityRole="button"

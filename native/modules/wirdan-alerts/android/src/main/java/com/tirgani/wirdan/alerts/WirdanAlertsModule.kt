@@ -1,0 +1,83 @@
+package com.tirgani.wirdan.alerts
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import expo.modules.kotlin.modules.Module
+import expo.modules.kotlin.modules.ModuleDefinition
+
+/** Pont JS ↔ Android : adhan natif et bulle de dhikr. */
+class WirdanAlertsModule : Module() {
+  private val context: Context
+    get() = requireNotNull(appContext.reactContext) { "React context indisponible" }
+
+  override fun definition() = ModuleDefinition {
+    Name("WirdanAlerts")
+
+    /** Textes natifs dans la langue de l'app (bouton « Arrêter », noms des canaux) */
+    Function("setLabels") { labels: Map<String, String> ->
+      Store.setLabels(context, labels)
+    }
+
+    /** Remplace la liste des adhans sonores à venir (reprogrammés seuls après un redémarrage) */
+    Function("setAdhans") { items: List<Map<String, Any?>> ->
+      Store.setAdhans(context, items.map { AdhanItem.fromMap(it) })
+      Alarms.scheduleAdhans(context)
+    }
+
+    /** Essai : adhan dans `delaySec` secondes, par le même chemin qu'à l'heure de la prière */
+    Function("testAdhan") { item: Map<String, Any?>, delaySec: Int ->
+      val base = AdhanItem.fromMap(item + mapOf("id" to TEST_ID, "at" to 0))
+      Alarms.scheduleTest(context, base.copy(at = System.currentTimeMillis() + delaySec * 1000L))
+    }
+
+    /** Écouter une voix tout de suite (app ouverte) */
+    Function("playAdhan") { item: Map<String, Any?> ->
+      startAdhan(context, AdhanItem.fromMap(item + mapOf("id" to TEST_ID, "at" to System.currentTimeMillis())))
+    }
+
+    Function("stopAdhan") {
+      if (AdhanService.playing) context.startService(Intent(context, AdhanService::class.java).setAction(AdhanService.ACTION_STOP))
+    }
+
+    Function("isAdhanPlaying") { AdhanService.playing }
+
+    Function("setDhikr") { cfg: Map<String, Any?> ->
+      Store.setDhikr(context, DhikrConfig.fromMap(cfg))
+      Alarms.scheduleDhikr(context)
+    }
+
+    Function("showDhikr") { text: String ->
+      if (DhikrBubble.canDraw(context)) {
+        DhikrBubble.show(context.applicationContext, text)
+        true
+      } else {
+        false
+      }
+    }
+
+    /** Tâches du jour pour les widgets (JSON : jours, cases cochées, textes) */
+    Function("setTasks") { payload: Map<String, Any?> ->
+      TaskModel.setPayload(context, org.json.JSONObject(payload).toString())
+      TaskWidgets.refreshAll(context)
+    }
+
+    /** Cases cochées d'un jour (y compris depuis un widget), null si le widget ne connaît pas ce jour */
+    Function("getTaskDone") { day: String ->
+      if (TaskModel.hasDone(context, day)) TaskModel.done(context, day).toList() else null
+    }
+
+    Function("canDrawOverlays") { DhikrBubble.canDraw(context) }
+
+    /** Ouvre l'écran système « Afficher par-dessus d'autres applis » pour Wirdan */
+    Function("openOverlaySettings") {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        val i = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
+          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(i)
+      }
+    }
+  }
+}

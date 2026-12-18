@@ -7,7 +7,10 @@ import { Button, Card, Chip, Row, Segmented, Txt, Toggle } from '@/components/ui
 import { useIsRTL, useT } from '@/i18n';
 import { CITIES, fmtClock, fmtOffset, hijriDate, legalOffset, locateMe, METHODS, nextPrayer, PRAYER_ICONS, PRAYERS, prevPrayer, SALAT, timesFor, usePrayer, type AdhanSound, type PrayerName, type SalatName } from '@/lib/prayer';
 import { toast } from '@/lib/toast';
+import { AdhanVoicePicker } from '@/components/AdhanVoicePicker';
 import { NotificationHealth } from '@/components/NotificationHealth';
+import { Alerts } from '@/lib/alerts';
+import { SettingsButton } from '@/components/SettingsButton';
 import { CAN_NOTIFY, ensurePermission, requestExactAlarms, getHealth } from '@/notifications';
 import { useSettings } from '@/stores/settings';
 import { FONTS, useColors } from '@/theme/colors';
@@ -74,7 +77,8 @@ export default function AdhanScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: c.hero }}>
-        <View style={{ alignItems: 'center', paddingTop: 10, paddingHorizontal: 16 }}>
+        <View style={{ alignItems: 'center', paddingTop: 10, paddingHorizontal: 60 }}>
+          <SettingsButton onHero size={40} style={[{ position: 'absolute', top: 6, zIndex: 1 }, rtl ? { left: 12 } : { right: 12 }]} />
           <Text style={{ fontFamily: FONTS.arabicBold, fontSize: 21, lineHeight: 36, color: '#fff' }}>مواقيت الصلاة</Text>
           {hijri && (
             <Txt variant="small" color="rgba(255,255,255,0.7)">
@@ -231,6 +235,14 @@ export default function AdhanScreen() {
                   onChange={adhanSound => p.set({ adhanSound })}
                 />
                 <Txt variant="small">{p.adhanSound === 'simple' ? t.adhanSoundSimpleNote : t.adhanSoundNote}</Txt>
+                {p.adhanSound !== 'simple' && Alerts && (
+                  <>
+                    <Txt variant="small" color={c.accentStrong}>
+                      {t.adhanNoInterrupt}
+                    </Txt>
+                    <AdhanVoicePicker />
+                  </>
+                )}
                 <NotificationHealth alarmOption />
                 <Txt variant="label">{t.remindBefore}</Txt>
                 <Segmented options={[0, 5, 10, 15].map(m => [m, m ? t.minBefore(m) : t.atTime] as [number, string])} value={p.before} onChange={before => p.set({ before })} />

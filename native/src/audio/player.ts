@@ -46,6 +46,8 @@ export const setHifdhHandlers = (h: ModeHandlers) => {
   hifdhHandlers = h;
 };
 let lastErrorFor = '';
+/** Dernière sourate gardée automatiquement pour l'écoute hors connexion (une fois par lancement) */
+let lastAutoSave = '';
 
 export async function initAudio() {
   try {
@@ -76,6 +78,7 @@ export function playSurah(n: number, opts: { startAt?: number; reciter?: Reciter
   const s = SURAHS[n - 1];
   pendingSeek = opts.startAt && opts.startAt > 0 ? opts.startAt : null;
   lastErrorFor = '';
+  lastAutoSave = '';
   player.replace({ uri: sourceUri(r, n) });
   player.setPlaybackRate(useSettings.getState().rate);
   player.play();
@@ -153,22 +156,25 @@ player.addListener('playbackStatusUpdate', (st: AudioStatus) => {
   }
   if (mode !== 'surah') return;
   if (st.didJustFinish && surah) {
-    const { repeat, autoNext, autoSave } = useSettings.getState();
+    const { repeat, autoNext } = useSettings.getState();
     const r = getReciter(reciterId ?? useSettings.getState().reciterId);
     if (repeat) {
       seekTo(0);
       player.play();
     } else if (autoNext) {
       const n = nextAvailable(r, surah, 1);
-      if (n) {
-        if (autoSave) downloadSurah(r, nextAvailable(r, n, 1) ?? n);
-        playSurah(n, { reciter: r });
-      }
+      if (n) playSurah(n, { reciter: r });
     }
   }
-  // Garder automatiquement la sourate écoutée (et la suivante) pour l'écoute hors connexion
-  if (st.playing && surah && useSettings.getState().autoSave) {
+  // Comme sur le site : la sourate écoutée et la suivante sont gardées pour l'écoute hors connexion
+  // (une fois par sourate lancée ; un échec, ex. sans réseau, est silencieux et retenté au prochain lancement)
+  const autoKey = `${reciterId}:${surah}`;
+  if (st.playing && surah && autoKey !== lastAutoSave && useSettings.getState().autoSave) {
+    lastAutoSave = autoKey;
     const r = getReciter(reciterId ?? useSettings.getState().reciterId);
-    downloadSurah(r, surah);
+    downloadSurah(r, surah).then(() => {
+      const next = nextAvailable(r, surah, 1);
+      if (next) downloadSurah(r, next);
+    });
   }
 });

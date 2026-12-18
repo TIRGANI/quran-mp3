@@ -14,6 +14,7 @@ import { CrashScreen } from '@/components/CrashScreen';
 import { Onboarding } from '@/components/Onboarding';
 import { installCrashGuard, recordError, useCrash } from '@/lib/crash';
 import { Toast } from '@/components/Toast';
+import { startTasks } from '@/lib/today';
 import { startNotifications } from '@/notifications';
 import { useSettings } from '@/stores/settings';
 import { TourOverlay } from '@/tour/TourOverlay';
@@ -34,6 +35,8 @@ export default function RootLayout() {
   useEffect(() => {
     if (!ready) return;
     SplashScreen.hideAsync();
+    // Tâches du jour : cases cochées automatiquement et widgets
+    startTasks();
     // Notifications : synchronisation, rafraîchissement de fond, ouverture au toucher
     return startNotifications();
   }, [ready]);
@@ -53,6 +56,7 @@ export default function RootLayout() {
             <Stack.Screen name="player" options={{ presentation: 'modal' }} />
             <Stack.Screen name="reciters" options={{ presentation: 'modal' }} />
             <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="today" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="feedback" options={{ presentation: 'modal' }} />
           </Stack>
           <Toast />

@@ -7,6 +7,7 @@ import { useReading } from '@/stores/reading';
 import { useSettings } from '@/stores/settings';
 
 import { registerBackgroundRefresh } from './background';
+import { applyDhikr } from './dhikr';
 import { CAN_NOTIFY, clearPastNotifications, syncNotifications } from './scheduler';
 
 // Point d'entrée des notifications (toutes locales, sans serveur) :
@@ -15,7 +16,8 @@ import { CAN_NOTIFY, clearPastNotifications, syncNotifications } from './schedul
 //   permissions.ts → autorisation, alarmes exactes, batterie
 //   background.ts  → rafraîchissement périodique en arrière-plan
 // Déclencheurs d'une synchronisation : démarrage, retour dans l'app, réglage modifié, tâche de fond.
-export { CAN_NOTIFY, sendTestNotification, syncNotifications, useNotifState } from './scheduler';
+export { CAN_NOTIFY, previewAdhan, sendTestNotification, syncNotifications, useNotifState } from './scheduler';
+export { applyDhikr, previewDhikr } from './dhikr';
 export * from './permissions';
 
 let started = false;
@@ -34,18 +36,20 @@ export function startNotifications(): () => void {
   });
 
   syncNotifications('start');
+  applyDhikr();
   registerBackgroundRefresh();
 
   // Les textes suivent la langue et l'objectif ; les horaires suivent les réglages de prière
   const subs = [
     useSettings.subscribe((s, prev) => {
       if (s.reminders !== prev.reminders || s.lang !== prev.lang) syncNotifications('settings');
+      if (s.dhikr !== prev.dhikr || s.lang !== prev.lang) applyDhikr();
     }),
     useReading.subscribe((s, prev) => {
       if (s.goal !== prev.goal || s.goalUnit !== prev.goalUnit) syncNotifications('goal');
     }),
     usePrayer.subscribe((s, prev) => {
-      const keys = ['place', 'method', 'hanafi', 'offsets', 'notify', 'before', 'adhanOn', 'adhkarWithPrayers', 'alarmMode', 'adhanSound'] as const;
+      const keys = ['place', 'method', 'hanafi', 'offsets', 'notify', 'before', 'adhanOn', 'adhkarWithPrayers', 'alarmMode', 'adhanSound', 'adhanVoice'] as const;
       if (keys.some(k => s[k] !== prev[k])) syncNotifications('prayer');
     }),
   ];

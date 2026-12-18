@@ -29,7 +29,9 @@ export default function RecitersScreen() {
   }, [q, riwaya]);
 
   const choose = (id: string) => {
-    useSettings.getState().set({ reciterId: id });
+    const s = useSettings.getState();
+    const r = RECITERS.find(x => x.id === id);
+    s.set({ reciterId: id, reciterByRiwaya: { ...s.reciterByRiwaya, ...(r ? { [r.warsh ? 'warsh' : 'hafs']: id } : {}) } });
     onReciterChanged(id);
     router.back();
   };

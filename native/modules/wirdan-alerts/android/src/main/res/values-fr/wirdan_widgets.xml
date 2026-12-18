@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="wirdan_widget_today">Mes tâches du jour</string>
+  <string name="wirdan_widget_today_desc">Prières, adhkar, jeûne, classés par urgence</string>
+  <string name="wirdan_widget_next">Prochaine tâche</string>
+  <string name="wirdan_widget_next_desc">La tâche la plus importante maintenant ; sa couleur change avec le temps</string>
+</resources>

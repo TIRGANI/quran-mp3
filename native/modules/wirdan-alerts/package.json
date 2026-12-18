@@ -1,0 +1,6 @@
+{
+  "name": "wirdan-alerts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Adhan joué par un service natif (non interrompu par les autres notifications) et bulle de dhikr par-dessus les applis — Android uniquement"
+}

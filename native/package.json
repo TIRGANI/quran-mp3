@@ -61,6 +61,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "test:notifications": "node --experimental-strip-types --no-warnings scripts/test-planner.ts",
+    "test:tasks": "node --experimental-strip-types --no-warnings scripts/test-tasks.ts",
     "postinstall": "patch-package"
   },
   "private": true,

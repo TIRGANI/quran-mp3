@@ -3,6 +3,7 @@ import * as Location from 'expo-location';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { DEFAULT_VOICE } from '@/data/adhanVoices';
 import { zustandStorage } from '@/lib/storage';
 
 // Horaires de prière calculés sur le téléphone (bibliothèque adhan, hors connexion) à partir de
@@ -113,6 +114,8 @@ type PrayerSettings = {
   alarmMode: boolean | null;
   /** Son à l'heure de la prière : adhan complet, début (30 s), ou son de notification simple */
   adhanSound: AdhanSound;
+  /** Voix de l'adhan (Android) : fichier de res/raw, voir data/adhanVoices.ts */
+  adhanVoice: string;
   set: (patch: Partial<Omit<PrayerSettings, 'set'>>) => void;
 };
 
@@ -129,6 +132,7 @@ export const usePrayer = create<PrayerSettings>()(
       adhkarWithPrayers: true,
       alarmMode: null,
       adhanSound: 'full',
+      adhanVoice: DEFAULT_VOICE,
       set: patch => set(patch),
     }),
     {

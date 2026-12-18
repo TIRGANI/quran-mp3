@@ -54,6 +54,38 @@ et elles fonctionnent hors connexion. Les horaires de prière sont calculés sur
 - **Release Android** : R8 supprime le constructeur de la base WorkManager ; règles `-keep` dans
   `app.json` (`expo-build-properties` > `extraProguardRules`). Sans elles, l'app plante au lancement.
 
+## Adhan natif et bulle de dhikr (Android) — `modules/wirdan-alerts`
+
+- **Pourquoi** : joué comme son de notification, l'adhan était coupé par n'importe quel message reçu
+  (Android ne joue qu'un son de notification à la fois). Vérifié sur l'émulateur avec `adb emu sms send`.
+- **Comment** : `scheduler.ts` envoie les adhans sonores (`n.sound`) au module natif (`Alerts.setAdhans`) au
+  lieu d'expo-notifications. Le module programme ses propres alarmes (mêmes règles : alarme / exacte /
+  approximative), puis `AdhanService` (service au premier plan `mediaPlayback`) joue le fichier de
+  `res/raw` : un son de notification le baisse un instant (audio focus « duck »), un appel le met en pause.
+  Notification avec « إيقاف » ; à la fin, la notification de la prière reste (durée de vie `ttlMin`).
+  Si Android refuse le service (alarme approximative sans « heure exacte ») : notification sonore simple.
+- **Reprogrammation** : la liste est gardée dans les SharedPreferences ; `RescheduleReceiver` reprogramme
+  tout au redémarrage, à la mise à jour de l'app et au changement d'heure.
+- **Voix** : `data/adhanVoices.ts` (id = fichier sans extension), fichiers dans `assets/sounds` + `app.json`
+  (sounds). « Début (30 s) » = même fichier, arrêté en fondu après 30 s.
+- **Bulle de dhikr** : `DhikrBubble.kt`, autorisation « Afficher par-dessus d'autres applis »
+  (`SYSTEM_ALERT_WINDOW`), entre 7 h et 23 h, écran allumé seulement ; sans autorisation → notification
+  discrète. Fréquence : `data/dhikr.ts` (`DHIKR_PER_DAY`).
+- iOS : inchangé (son de notification de 30 s).
+
+## Tâches du jour et widgets
+
+- `data/tasks.ts` : les tâches (prières, adhkar, jeûne…), leur importance de base et leur créneau.
+- `lib/taskPlan.ts` (pur, `npm run test:tasks`) : état selon l'heure (plus tard → à faire → urgent →
+  manquée), priorité, et importance +1 par jour manqué d'affilée (+2 au plus). Jour = Fajr → Fajr.
+- `lib/today.ts` : cases cochées automatiquement (wird terminé, adhkar du coucher / après la prière /
+  istighfar ; matin ou soir selon l'heure) et envoi au module natif (jour en cours + lendemain).
+- Tâches personnelles (`CustomTask` dans `data/tasks.ts`, store `useTasks().custom`) : titre, importance 1–4,
+  moment de la journée (bornes = horaires de prière) et jours de la semaine ; même escalade que les autres.
+- Widgets Android (`TaskWidgets.kt`) : la liste est une `ListView` défilante remplie par `TaskListService` ;
+  ils recalculent l'état eux-mêmes et se recolorent à chaque
+  transition (alarme non réveillante). Une case cochée depuis le widget est récupérée par l'app au retour.
+
 ## Ajouter un type de notification
 
 1. Ajouter le `Kind` et sa logique dans `buildPlan` (planner.ts), avec un test dans `scripts/test-planner.ts`.

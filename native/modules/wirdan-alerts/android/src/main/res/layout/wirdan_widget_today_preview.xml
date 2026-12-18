@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aperçu statique du widget « Mes tâches du jour » (liste des widgets du lanceur) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layoutDirection="rtl" android:layout_width="match_parent" android:layout_height="match_parent">
+  <ImageView android:id="@+id/bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/wirdan_widget_bg" android:scaleType="fitXY" android:tint="#FF0E2A1E" />
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+      <TextView android:id="@+id/header" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="#FFD4AF5F" android:textSize="16sp" android:textStyle="bold" android:textAlignment="viewStart" android:text="مهامّي اليوم" />
+      <TextView android:id="@+id/count" android:text="1 / 3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" />
+    </LinearLayout>
+    <ProgressBar android:id="@+id/progress" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="6dp" android:max="1" android:progress="0" android:progressTint="#FF3FAE6E" android:progressBackgroundTint="#33FFFFFF" />
+    <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:textColor="#FFFFFFFF" android:textSize="14sp" android:visibility="gone" />
+      <LinearLayout android:id="@+id/row1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="4dp" android:background="@drawable/wirdan_widget_row" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="visible">
+        <ImageView android:id="@+id/bar1" android:layout_width="5dp" android:layout_height="match_parent" android:layout_marginVertical="6dp" android:layout_marginStart="6dp" android:src="@drawable/wirdan_widget_bar" android:scaleType="fitXY" android:tint="#FFF08A2C" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:paddingHorizontal="8dp" android:orientation="vertical">
+          <TextView android:id="@+id/title1" android:text="صلاة الظهر" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#FFFFFFFF" android:textSize="14sp" android:textStyle="bold" android:textAlignment="viewStart" />
+          <TextView android:id="@+id/sub1" android:text="مستعجلة" android:textColor="#FFF08A2C" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="11sp" android:textAlignment="viewStart" />
+        </LinearLayout>
+        <ImageView android:id="@+id/check1" android:layout_width="40dp" android:layout_height="match_parent" android:paddingHorizontal="8dp" android:src="@drawable/wirdan_ic_unchecked" android:contentDescription="✓" />
+      </LinearLayout>
+      <LinearLayout android:id="@+id/row2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="4dp" android:background="@drawable/wirdan_widget_row" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="visible">
+        <ImageView android:id="@+id/bar2" android:layout_width="5dp" android:layout_height="match_parent" android:layout_marginVertical="6dp" android:layout_marginStart="6dp" android:src="@drawable/wirdan_widget_bar" android:scaleType="fitXY" android:tint="#FFD4AF5F" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:paddingHorizontal="8dp" android:orientation="vertical">
+          <TextView android:id="@+id/title2" android:text="أذكار المساء" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#FFFFFFFF" android:textSize="14sp" android:textStyle="bold" android:textAlignment="viewStart" />
+          <TextView android:id="@+id/sub2" android:text="للإنجاز" android:textColor="#FFD4AF5F" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="11sp" android:textAlignment="viewStart" />
+        </LinearLayout>
+        <ImageView android:id="@+id/check2" android:layout_width="40dp" android:layout_height="match_parent" android:paddingHorizontal="8dp" android:src="@drawable/wirdan_ic_unchecked" android:contentDescription="✓" />
+      </LinearLayout>
+      <LinearLayout android:id="@+id/row3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="4dp" android:background="@drawable/wirdan_widget_row" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="visible">
+        <ImageView android:id="@+id/bar3" android:layout_width="5dp" android:layout_height="match_parent" android:layout_marginVertical="6dp" android:layout_marginStart="6dp" android:src="@drawable/wirdan_widget_bar" android:scaleType="fitXY" android:tint="#FF3FAE6E" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:paddingHorizontal="8dp" android:orientation="vertical">
+          <TextView android:id="@+id/title3" android:text="صلاة الفجر" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#FFFFFFFF" android:textSize="14sp" android:textStyle="bold" android:textAlignment="viewStart" />
+          <TextView android:id="@+id/sub3" android:text="أُنجزت ✓" android:textColor="#FF3FAE6E" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="11sp" android:textAlignment="viewStart" />
+        </LinearLayout>
+        <ImageView android:id="@+id/check3" android:layout_width="40dp" android:layout_height="match_parent" android:paddingHorizontal="8dp" android:src="@drawable/wirdan_ic_unchecked" android:contentDescription="✓" />
+      </LinearLayout>
+      <LinearLayout android:id="@+id/row4" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="4dp" android:background="@drawable/wirdan_widget_row" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
+        <ImageView android:id="@+id/bar4" android:layout_width="5dp" android:layout_height="match_parent" android:layout_marginVertical="6dp" android:layout_marginStart="6dp" android:src="@drawable/wirdan_widget_bar" android:scaleType="fitXY" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:paddingHorizontal="8dp" android:orientation="vertical">
+          <TextView android:id="@+id/title4" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#FFFFFFFF" android:textSize="14sp" android:textStyle="bold" android:textAlignment="viewStart" />
+          <TextView android:id="@+id/sub4" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="11sp" android:textAlignment="viewStart" />
+        </LinearLayout>
+        <ImageView android:id="@+id/check4" android:layout_width="40dp" android:layout_height="match_parent" android:paddingHorizontal="8dp" android:src="@drawable/wirdan_ic_unchecked" android:contentDescription="✓" />
+      </LinearLayout>
+      <LinearLayout android:id="@+id/row5" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="4dp" android:background="@drawable/wirdan_widget_row" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
+        <ImageView android:id="@+id/bar5" android:layout_width="5dp" android:layout_height="match_parent" android:layout_marginVertical="6dp" android:layout_marginStart="6dp" android:src="@drawable/wirdan_widget_bar" android:scaleType="fitXY" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:paddingHorizontal="8dp" android:orientation="vertical">
+          <TextView android:id="@+id/title5" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#FFFFFFFF" android:textSize="14sp" android:textStyle="bold" android:textAlignment="viewStart" />
+          <TextView android:id="@+id/sub5" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="11sp" android:textAlignment="viewStart" />
+        </LinearLayout>
+        <ImageView android:id="@+id/check5" android:layout_width="40dp" android:layout_height="match_parent" android:paddingHorizontal="8dp" android:src="@drawable/wirdan_ic_unchecked" android:contentDescription="✓" />
+      </LinearLayout>
+      <LinearLayout android:id="@+id/row6" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="4dp" android:background="@drawable/wirdan_widget_row" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
+        <ImageView android:id="@+id/bar6" android:layout_width="5dp" android:layout_height="match_parent" android:layout_marginVertical="6dp" android:layout_marginStart="6dp" android:src="@drawable/wirdan_widget_bar" android:scaleType="fitXY" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:paddingHorizontal="8dp" android:orientation="vertical">
+          <TextView android:id="@+id/title6" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#FFFFFFFF" android:textSize="14sp" android:textStyle="bold" android:textAlignment="viewStart" />
+          <TextView android:id="@+id/sub6" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="11sp" android:textAlignment="viewStart" />
+        </LinearLayout>
+        <ImageView android:id="@+id/check6" android:layout_width="40dp" android:layout_height="match_parent" android:paddingHorizontal="8dp" android:src="@drawable/wirdan_ic_unchecked" android:contentDescription="✓" />
+      </LinearLayout>
+  </LinearLayout>
+</FrameLayout>

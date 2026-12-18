@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { HIFDH_RECITERS, REPS, rewindHifdh, ROUNDS, startHifdh, stepVerse, stopHifdh, useHifdh } from '@/audio/hifdh';
 import { togglePlay, usePlayer } from '@/audio/player';
 import { NumberStepper, SurahPicker } from '@/components/SurahPicker';
+import { SettingsButton } from '@/components/SettingsButton';
 import { Tip } from '@/components/Tip';
 import { Button, Card, Chip, ProgressBar, Row, Screen, Segmented, SettingRow, Txt } from '@/components/ui';
 import { SURAHS } from '@/data/surahs';
@@ -21,12 +22,15 @@ export default function HifdhScreen() {
   return (
     <Screen>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 30 }}>
-        <View>
-          <Txt variant="title" style={{ color: c.primary }}>
-            {t.hifdhTitle}
-          </Txt>
-          <Txt variant="small">{t.hifdhSubtitle}</Txt>
-        </View>
+        <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <View style={{ flex: 1 }}>
+            <Txt variant="title" style={{ color: c.primary }}>
+              {t.hifdhTitle}
+            </Txt>
+            <Txt variant="small">{t.hifdhSubtitle}</Txt>
+          </View>
+          <SettingsButton />
+        </Row>
         <Tip id="hifdh" />
 
         {h.active ? (

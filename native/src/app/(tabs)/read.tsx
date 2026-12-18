@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { SettingsButton } from '@/components/SettingsButton';
 import { Tip } from '@/components/Tip';
 import { TourTarget } from '@/tour/TourTarget';
 import { ArText, Button, Card, ProgressBar, Row, Screen, Segmented, SurahNumber, Txt } from '@/components/ui';
@@ -45,9 +46,12 @@ export default function ReadScreen() {
 
   const header = (
     <View style={{ gap: 14, paddingBottom: 12 }}>
-      <Txt variant="title" style={{ color: c.primary }}>
-        {t.tabRead}
-      </Txt>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Txt variant="title" style={{ color: c.primary }}>
+          {t.tabRead}
+        </Txt>
+        <SettingsButton />
+      </Row>
       <Tip id="read" />
 
       {/* Reprendre */}

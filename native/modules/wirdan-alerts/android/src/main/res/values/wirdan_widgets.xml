@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="wirdan_widget_today">مهامّي اليوم</string>
+  <string name="wirdan_widget_today_desc">الصلاة والأذكار والصيام مرتّبة حسب الاستعجال</string>
+  <string name="wirdan_widget_next">المهمة التالية</string>
+  <string name="wirdan_widget_next_desc">أهمّ مهمة الآن، ويتغيّر لونها مع الوقت</string>
+</resources>

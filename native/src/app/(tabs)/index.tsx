@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import { FlashList } from '@shopify/flash-list';
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
@@ -8,9 +7,11 @@ import { CAN_DOWNLOAD, dlKey, useDownloads } from '@/audio/downloads';
 import { isAvailable, playSurah, togglePlay, usePlayer } from '@/audio/player';
 import { TourTarget } from '@/tour/TourTarget';
 import { DownloadButton } from '@/components/DownloadButton';
+import { SettingsButton } from '@/components/SettingsButton';
 import { NextPrayerCard } from '@/components/NextPrayerCard';
 import { Tip } from '@/components/Tip';
-import { ReciterAvatar } from '@/components/ReciterAvatar';
+import { TodayCard } from '@/components/TodayCard';
+import { ReciterCarousel } from '@/components/ReciterCarousel';
 import { ArText, Chip, Row, Screen, SurahNumber, Txt } from '@/components/ui';
 import { SURAHS, type Surah } from '@/data/surahs';
 import { useIsRTL, useT } from '@/i18n';
@@ -51,39 +52,14 @@ export default function ListenScreen() {
           {t.appName}
         </Txt>
         <TourTarget id="listen.settings">
-          <Pressable
-            onPress={() => router.push('/settings')}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={t.tabSettings}
-            style={{ width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="settings-sharp" size={20} color={c.text} />
-          </Pressable>
+          <SettingsButton />
         </TourTarget>
       </Row>
       <NextPrayerCard />
+      <TodayCard />
       <Tip id="listen" />
       <TourTarget id="listen.reciter">
-        <Pressable
-          onPress={() => router.push('/reciters')}
-          accessibilityRole="button"
-          accessibilityLabel={`${t.reciter} : ${rtl ? reciter.ar : reciter.fr}`}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.surface, borderRadius: 18, padding: 12, borderWidth: 1, borderColor: c.line }}>
-          <ReciterAvatar reciter={reciter} size={52} />
-          <View style={{ flex: 1 }}>
-            <Txt variant="small">{t.reciter}</Txt>
-            <Txt variant="h2" numberOfLines={1}>
-              {rtl ? reciter.ar : reciter.fr}
-            </Txt>
-            <Txt variant="small">{reciter.warsh ? t.warsh : t.hafs}</Txt>
-          </View>
-          <Row gap={4}>
-            <Txt variant="label" color={c.accentStrong}>
-              {t.changeReciter}
-            </Txt>
-            <Ionicons name={rtl ? 'chevron-back' : 'chevron-forward'} size={16} color={c.accentStrong} />
-          </Row>
-        </Pressable>
+        <ReciterCarousel />
       </TourTarget>
       <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: c.surface, borderRadius: 33, paddingHorizontal: 14, borderWidth: 1, borderColor: c.line }}>
         <Ionicons name="search" size={18} color={c.muted} />

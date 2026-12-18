@@ -1,0 +1,44 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+  <application>
+    <!-- Joue l'adhan : service au premier plan, avec un bouton « Arrêter » -->
+    <service
+      android:name="com.tirgani.wirdan.alerts.AdhanService"
+      android:exported="false"
+      android:foregroundServiceType="mediaPlayback" />
+
+    <!-- Alarmes internes (adhan, dhikr, arrêt) : intentions explicites de l'app seulement -->
+    <receiver android:name="com.tirgani.wirdan.alerts.AlertReceiver" android:exported="false" />
+
+    <!-- Redémarrage, mise à jour de l'app, changement d'heure : tout est reprogrammé -->
+    <receiver android:name="com.tirgani.wirdan.alerts.RescheduleReceiver" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+        <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+      </intent-filter>
+    </receiver>
+    <!-- Widgets « tâches du jour » -->
+    <receiver android:name="com.tirgani.wirdan.alerts.TodayWidget" android:exported="false" android:label="@string/wirdan_widget_today">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/wirdan_widget_today_info" />
+    </receiver>
+    <!-- Lignes de la liste défilante du widget (lues par le lanceur) -->
+    <service android:name="com.tirgani.wirdan.alerts.TaskListService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
+    <receiver android:name="com.tirgani.wirdan.alerts.NextTaskWidget" android:exported="false" android:label="@string/wirdan_widget_next">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/wirdan_widget_next_info" />
+    </receiver>
+  </application>
+</manifest>

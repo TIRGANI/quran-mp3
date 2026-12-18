@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import type { DhikrFreq } from '@/data/dhikr';
 import { RECITERS } from '@/data/reciters';
 import { zustandStorage } from '@/lib/storage';
 
@@ -20,11 +21,15 @@ type SettingsState = {
   lang: Lang;
   theme: ThemePref;
   reciterId: string;
+  /** Dernier récitateur choisi dans chaque lecture (pour passer de Hafs à Warsh et revenir) */
+  reciterByRiwaya: { hafs?: string; warsh?: string };
   rate: number;
   autoNext: boolean; // enchaîner les sourates
   repeat: boolean; // répéter la sourate
   autoSave: boolean; // garder hors ligne les sourates écoutées
   reminders: Record<ReminderKey, Reminder>;
+  /** Bulle de dhikr par-dessus les autres applis (Android) */
+  dhikr: { on: boolean; freq: DhikrFreq };
   /** Présentation du premier lancement déjà vue */
   onboarded: boolean;
   /** Astuces déjà fermées, par écran */
@@ -38,11 +43,13 @@ export const useSettings = create<SettingsState>()(
       lang: 'ar', // arabe par défaut, comme sur le site
       theme: 'system',
       reciterId: RECITERS[0].id,
+      reciterByRiwaya: {},
       rate: 1,
       autoNext: true,
       repeat: false,
-      autoSave: false,
+      autoSave: true, // comme sur le site : la sourate écoutée et la suivante restent disponibles hors connexion
       reminders: DEFAULT_REMINDERS,
+      dhikr: { on: false, freq: 'medium' },
       onboarded: false,
       seenTips: {},
       set: patch => set(patch),
@@ -50,7 +57,12 @@ export const useSettings = create<SettingsState>()(
     {
       name: 'settings',
       storage: zustandStorage,
-      version: 1,
+      version: 2,
+      // v2 : écoute hors connexion activée par défaut (avant, désactivée et cachée dans les réglages)
+      migrate: (persisted, version) => {
+        const p = (persisted ?? {}) as Partial<SettingsState>;
+        return (version < 2 ? { ...p, autoSave: true } : p) as SettingsState;
+      },
       // Nouveaux rappels ajoutés plus tard : complétés avec leurs valeurs par défaut
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<SettingsState>;

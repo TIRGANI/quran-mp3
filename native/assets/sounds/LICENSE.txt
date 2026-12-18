@@ -6,3 +6,19 @@ Fichiers dérivés (volume normalisé, mono) :
 - adhan_full.ogg  : adhan complet (Android)
 - adhan_short.ogg : 4 premiers takbirs, 29,5 s (Android, « début seulement »)
 - adhan_ios.caf   : même extrait, IMA4 (iPhone : 30 s maximum pour un son de notification)
+
+Voix de l'adhan (Android, réglage « Voix de l'adhan ») — Wikimedia Commons.
+Fichiers convertis : mono, volume normalisé, fondu d'entrée / de sortie, Ogg Vorbis.
+- adhan_makkah.ogg : « Adhan, Great Mosque of Mecca - Jan 21, 2013.webm », par Seyfula Islam
+  https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm
+  Licence : CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) — piste audio extraite, 7 premières s coupées.
+- adhan_fakhri.ogg : « Call to prayer by Sabah Fakhry.mp3 », Sabah Fakhri
+  https://commons.wikimedia.org/wiki/File:Call_to_prayer_by_Sabah_Fakhry.mp3
+  Licence : domaine public (selon Wikimedia Commons).
+- adhan_azeez.ogg : « The Adhan - Muslim Call to Prayer - Aaqib Azeez.mp3 », récité par Aaqib Azeez (mise en ligne : Atcovi)
+  https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3
+  Licence : CC0 1.0.
+- adhan_casablanca.ogg : « Llamada a oración Mezquita Hassan II.wav », par Fraguando
+  https://commons.wikimedia.org/wiki/File:Llamada_a_oración_Mezquita_Hassan_II.wav
+  Licence : CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) — ce fichier dérivé est
+  distribué sous la même licence.

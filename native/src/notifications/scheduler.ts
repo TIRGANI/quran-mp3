@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import { create } from 'zustand';
 
 import { getT } from '@/i18n';
+import { Alerts, type NativeAdhan } from '@/lib/alerts';
 import { recordError } from '@/lib/crash';
 import { kv } from '@/lib/kv';
 import { fmtClock, timesFor, usePrayer } from '@/lib/prayer';
@@ -140,7 +141,15 @@ async function runSync(reason: string) {
   try {
     await ensureChannels();
     const permitted = (await Notifications.getPermissionsAsync()).granted;
-    const wanted = permitted ? plan() : [];
+    const all = permitted ? plan() : [];
+    // Android : l'adhan sonore est joué par le service natif (un message reçu ne le coupe plus) ;
+    // expo-notifications garde tout le reste (rappels, « X min avant », adhkar…).
+    const native = Alerts ? all.filter(n => n.sound && n.trigger.type === 'date') : [];
+    const wanted = Alerts ? all.filter(n => !native.includes(n)) : all;
+    if (Alerts) {
+      setNativeLabels();
+      Alerts.setAdhans(native.map(toNative));
+    }
     // Une alarme garde le mode (exact ou approximatif) choisi à sa programmation : si l'autorisation
     // « heure exacte » a changé depuis la dernière fois, on reprogramme tout.
     const exact = Platform.OS === 'android' ? String((await Notifications.getExactAlarmPermissionsAsync()).granted) : 'true';
@@ -161,10 +170,10 @@ async function runSync(reason: string) {
       });
     }
     await clearPastNotifications();
-    const dated = wanted.filter(n => n.trigger.type === 'date' && n.kind !== 'renew');
+    const dated = all.filter(n => n.trigger.type === 'date' && n.kind !== 'renew');
     const first = dated[0];
     useNotifState.setState({
-      sync: { at: Date.now(), count: wanted.length, next: first && first.trigger.type === 'date' ? { title: first.title, at: first.trigger.at } : null, error: null, reason },
+      sync: { at: Date.now(), count: all.length, next: first && first.trigger.type === 'date' ? { title: first.title, at: first.trigger.at } : null, error: null, reason },
     });
   } catch (e) {
     // On n'avale plus l'erreur en silence : elle est enregistrée (jointe à « Donner mon avis ») et affichée
@@ -201,10 +210,43 @@ export async function clearPastNotifications() {
   }
 }
 
+function setNativeLabels() {
+  const t = getT();
+  Alerts?.setLabels({ stop: t.adhanStop, channelAdhan: t.adhanTitle, channelDhikr: t.dhikrBubbleTitle });
+}
+
+function toNative(n: PlannedNotification): NativeAdhan {
+  return {
+    id: n.id,
+    at: n.trigger.type === 'date' ? n.trigger.at : 0,
+    voice: usePrayer.getState().adhanVoice,
+    short: n.sound === 'short',
+    title: n.title,
+    body: n.body,
+    ttlMin: n.ttlMin ?? 0,
+    alarm: n.alarm,
+  };
+}
+
+/** Écouter une voix d'adhan tout de suite (Android) */
+export function previewAdhan(voice: string) {
+  if (!Alerts) return;
+  const t = getT();
+  setNativeLabels();
+  Alerts.playAdhan({ voice, short: false, title: t.adhanPreviewTitle, body: t.adhanPreviewBody, ttlMin: 0, alarm: false });
+}
+
 /** Notification d'essai dans 5 secondes, sur le canal de l'Adhan */
 export async function sendTestNotification() {
   await ensureChannels();
   const t = getT();
+  const p = usePrayer.getState();
+  // Android : essai par le service natif, comme à l'heure de la prière
+  if (Alerts && p.adhanSound !== 'simple') {
+    setNativeLabels();
+    Alerts.testAdhan({ voice: p.adhanVoice, short: p.adhanSound === 'short', title: t.notifTestTitle, body: t.notifTestBody, ttlMin: 0, alarm: false }, 5);
+    return;
+  }
   // Même son que l'adhan choisi, pour l'entendre ; disparaît après 1 min (3 min pour l'adhan complet)
   const choice = usePrayer.getState().adhanSound;
   const sound = choice === 'simple' ? undefined : choice;

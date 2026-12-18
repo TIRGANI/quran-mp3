@@ -7,6 +7,7 @@ import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { player as mainPlayer } from '@/audio/player';
+import { SettingsButton } from '@/components/SettingsButton';
 import { Button, Card, ProgressBar, Row, Txt } from '@/components/ui';
 import { SURAHS } from '@/data/surahs';
 import { arNum, useIsRTL, useT } from '@/i18n';
@@ -55,7 +56,7 @@ export default function RuqyaScreen() {
             </Pressable>
           )}
           <Text style={{ flex: 1, textAlign: 'center', fontFamily: FONTS.arabicBold, fontSize: 21, lineHeight: 36, color: '#fff' }}>الرقية الشرعية</Text>
-          <View style={{ width: 40 }} />
+          <SettingsButton onHero size={40} />
         </View>
       </SafeAreaView>
 
