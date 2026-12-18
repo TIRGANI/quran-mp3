@@ -13,6 +13,9 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.util.Log
 import org.json.JSONObject
 
@@ -67,29 +70,48 @@ class AdhanService : Service() {
 
   private fun play(item: AdhanItem) {
     val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-    // Mode silencieux ou vibreur : pas de son, comme pour une notification (on garde le bandeau)
-    if (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
+    // Écoute demandée dans l'app : on joue toujours, au volume des médias (comme une sourate)
+    val preview = item.id == PREVIEW_ID
+    // Mode silencieux ou vibreur : pas de son, comme pour une notification (on garde le bandeau) ;
+    // en vibreur, le téléphone vibre pour signaler l'heure de la prière (et l'essai)
+    if (!preview && audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
+      if (audio.ringerMode == AudioManager.RINGER_MODE_VIBRATE) vibrate()
       finish(stoppedByUser = false)
       return
     }
-    var resId = resources.getIdentifier(item.voice, "raw", packageName)
-    if (resId == 0) resId = resources.getIdentifier(DEFAULT_VOICE, "raw", packageName)
-    if (resId == 0) {
-      finish(stoppedByUser = false)
-      return
+    val attrs = if (preview) {
+      AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
+    } else {
+      AudioAttributes.Builder()
+        // Volume des notifications (rien en « Ne pas déranger »), comme l'ancien son de notification
+        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
     }
-    val attrs = AudioAttributes.Builder()
-      // Volume des notifications (rien en « Ne pas déranger »), comme l'ancien son de notification
-      .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-      .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-      .build()
     if (!requestFocus(audio, attrs)) Log.w(TAG, "audio focus refused, playing anyway")
-    try {
-      val afd = resources.openRawResourceFd(resId)
-      player = MediaPlayer().apply {
+    val ok = start(item.voice, attrs) || (item.voice != DEFAULT_VOICE && start(DEFAULT_VOICE, attrs))
+    if (!ok) {
+      finish(stoppedByUser = false)
+      return
+    }
+    playing = true
+    if (item.short) handler.postDelayed({ fadeOut() }, SHORT_MS)
+  }
+
+  /** Lance une voix ; false si elle est illisible (fichier personnel supprimé ou abîmé) : on prend alors celle d'origine. */
+  private fun start(voice: String, attrs: AudioAttributes): Boolean {
+    val mp = MediaPlayer()
+    return try {
+      val file = CustomVoice.file(this, voice)
+      if (file != null) {
+        mp.setDataSource(file.path)
+      } else {
+        resources.openRawResourceFd(resources.getIdentifier(voice, "raw", packageName)).use {
+          mp.setDataSource(it.fileDescriptor, it.startOffset, it.length)
+        }
+      }
+      mp.apply {
         setAudioAttributes(attrs)
-        setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-        afd.close()
         setWakeMode(this@AdhanService, PowerManager.PARTIAL_WAKE_LOCK)
         setOnCompletionListener { finish(stoppedByUser = false) }
         setOnErrorListener { _, what, extra ->
@@ -100,11 +122,33 @@ class AdhanService : Service() {
         prepare()
         start()
       }
-      playing = true
-      if (item.short) handler.postDelayed({ fadeOut() }, SHORT_MS)
+      player = mp
+      true
     } catch (e: Exception) {
-      Log.e(TAG, "play", e)
-      finish(stoppedByUser = false)
+      Log.e(TAG, "play $voice", e)
+      mp.release()
+      false
+    }
+  }
+
+  /** Trois longues vibrations, comme un appel */
+  private fun vibrate() {
+    try {
+      val pattern = longArrayOf(0, 700, 400, 700, 400, 700)
+      val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build()
+      val v = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+      } else {
+        @Suppress("DEPRECATION") getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+      }
+      if (!v.hasVibrator()) return
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        @Suppress("DEPRECATION") v.vibrate(VibrationEffect.createWaveform(pattern, -1), attrs)
+      } else {
+        @Suppress("DEPRECATION") v.vibrate(pattern, -1)
+      }
+    } catch (e: Exception) {
+      Log.w(TAG, "vibrate", e)
     }
   }
 
@@ -168,7 +212,7 @@ class AdhanService : Service() {
     release()
     item = null
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true)
-    if (done != null && done.id != TEST_ID && !stoppedByUser) Notifier.postAdhan(this, done, sound = false)
+    if (done != null && done.id != TEST_ID && done.id != PREVIEW_ID && !stoppedByUser) Notifier.postAdhan(this, done, sound = false)
     stopSelf()
   }
 

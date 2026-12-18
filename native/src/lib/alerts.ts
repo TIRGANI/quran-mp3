@@ -10,7 +10,7 @@ import { Platform } from 'react-native';
 export type NativeAdhan = {
   id: string;
   at: number;
-  /** Fichier dans res/raw, sans extension (voir data/adhanVoices.ts) */
+  /** Fichier dans res/raw, sans extension (voir data/adhanVoices.ts), ou « file:nom » (lib/customAdhan.ts) */
   voice: string;
   short: boolean;
   title: string;
@@ -26,6 +26,10 @@ type WirdanAlerts = {
   setAdhans(items: NativeAdhan[]): void;
   testAdhan(item: Omit<NativeAdhan, 'id' | 'at'>, delaySec: number): void;
   playAdhan(item: Omit<NativeAdhan, 'id' | 'at'>): void;
+  /** Durée (ms) d'un adhan ajouté par l'utilisateur, 0 si illisible */
+  voiceDuration(voice: string): Promise<number>;
+  /** Nom d'un fichier choisi dans le sélecteur Android */
+  fileDisplayName(uri: string): Promise<string | null>;
   stopAdhan(): void;
   isAdhanPlaying(): boolean;
   setDhikr(cfg: DhikrConfig): void;

@@ -11,6 +11,8 @@ const val ACTION_ADHAN = "com.tirgani.wirdan.alerts.ADHAN"
 const val ACTION_DHIKR = "com.tirgani.wirdan.alerts.DHIKR"
 const val EXTRA_ID = "id"
 const val TEST_ID = "__test__"
+/** Écoute d'une voix depuis l'app (« استماع ») : volume des médias, même en silencieux */
+const val PREVIEW_ID = "__preview__"
 private const val TAG = "WirdanAlerts"
 
 /** Programmation des alarmes système (adhan à l'heure exacte, bulle de dhikr). */

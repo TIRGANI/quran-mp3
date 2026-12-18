@@ -95,6 +95,9 @@ export const CITIES: { fr: string; ar: string; lat: number; lng: number }[] = [
   { fr: 'La Mecque', ar: 'مكة المكرمة', lat: 21.3891, lng: 39.8579 },
 ];
 
+/** `id` = « file:nom du fichier copié » */
+export type CustomAdhan = { id: string; name: string };
+
 type PrayerSettings = {
   place: { lat: number; lng: number; label: string } | null;
   method: MethodId;
@@ -116,6 +119,8 @@ type PrayerSettings = {
   adhanSound: AdhanSound;
   /** Voix de l'adhan (Android) : fichier de res/raw, voir data/adhanVoices.ts */
   adhanVoice: string;
+  /** Adhans ajoutés depuis les fichiers du téléphone (Android), voir lib/customAdhan.ts */
+  customAdhans: CustomAdhan[];
   set: (patch: Partial<Omit<PrayerSettings, 'set'>>) => void;
 };
 
@@ -133,6 +138,7 @@ export const usePrayer = create<PrayerSettings>()(
       alarmMode: null,
       adhanSound: 'full',
       adhanVoice: DEFAULT_VOICE,
+      customAdhans: [],
       set: patch => set(patch),
     }),
     {

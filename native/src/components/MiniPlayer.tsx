@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { useHifdh } from '@/audio/hifdh';
@@ -24,7 +24,9 @@ export function MiniPlayer() {
   const hifdhMode = usePlayer(s => s.mode === 'hifdh');
   const hifdhAyah = useHifdh(s => s.ayah);
   const hifdhRep = useHifdh(s => `${s.rep}/${s.reps}`);
-  if (!surah) return null;
+  const pathname = usePathname();
+  // L'onglet Hifdh a déjà toutes les commandes de la séance
+  if (!surah || (hifdhMode && pathname === '/hifdh')) return null;
   const s = SURAHS[surah - 1];
   const r = getReciter(reciterId ?? '');
   const subtitle = hifdhMode ? `${t.hifdhTitle} · ${hifdhAyah ? t.verseN(hifdhAyah) : t.hifdhBasmala} · ${hifdhRep}` : rtl ? r.ar : r.fr;

@@ -1,7 +1,7 @@
 import { Amiri_400Regular, Amiri_700Bold } from '@expo-google-fonts/amiri';
 import { Changa_400Regular, Changa_500Medium, Changa_600SemiBold } from '@expo-google-fonts/changa';
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -22,6 +22,9 @@ import { useSettings } from '@/stores/settings';
 import { TourOverlay } from '@/tour/TourOverlay';
 import { useIsDark, useColors } from '@/theme/colors';
 
+/** Onglets dont le haut est vert foncé, même en thème clair : icônes de la barre d'état en blanc */
+const HERO_TABS = ['/adhan', '/hifdh', '/ruqya'];
+
 installCrashGuard(); // une erreur ne ferme plus l'app : écran de reprise à la place
 SplashScreen.preventAutoHideAsync();
 initAudio();
@@ -30,6 +33,7 @@ export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Amiri_400Regular, Amiri_700Bold, Changa_400Regular, Changa_500Medium, Changa_600SemiBold });
   const c = useColors();
   const dark = useIsDark();
+  const pathname = usePathname();
   const onboarded = useSettings(s => s.onboarded);
   const crash = useCrash(s => s.error);
 
@@ -72,7 +76,7 @@ export default function RootLayout() {
           <TourOverlay />
           {!onboarded && <Onboarding />}
         </View>
-        <StatusBar style={dark ? 'light' : 'dark'} />
+        <StatusBar style={dark || (onboarded && HERO_TABS.includes(pathname)) ? 'light' : 'dark'} />
       </ThemeProvider>
     </GestureHandlerRootView>
   );

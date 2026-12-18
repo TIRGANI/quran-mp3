@@ -35,8 +35,14 @@ class WirdanAlertsModule : Module() {
 
     /** Écouter une voix tout de suite (app ouverte) */
     Function("playAdhan") { item: Map<String, Any?> ->
-      startAdhan(context, AdhanItem.fromMap(item + mapOf("id" to TEST_ID, "at" to System.currentTimeMillis())))
+      startAdhan(context, AdhanItem.fromMap(item + mapOf("id" to PREVIEW_ID, "at" to System.currentTimeMillis())))
     }
+
+    /** Durée (ms) d'un fichier audio choisi par l'utilisateur, 0 s'il est illisible */
+    AsyncFunction("voiceDuration") { voice: String -> CustomVoice.duration(context, voice) }
+
+    /** Nom d'un fichier choisi dans le sélecteur, null si inconnu */
+    AsyncFunction("fileDisplayName") { uri: String -> CustomVoice.displayName(context, uri) }
 
     Function("stopAdhan") {
       if (AdhanService.playing) context.startService(Intent(context, AdhanService::class.java).setAction(AdhanService.ACTION_STOP))

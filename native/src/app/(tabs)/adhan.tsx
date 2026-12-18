@@ -197,6 +197,9 @@ export default function AdhanScreen() {
           </Card>
         )}
 
+        {/* Voix de l'adhan : toujours visible, même notifications désactivées */}
+        {p.place && <AdhanVoicePicker />}
+
         {/* Fuseau du téléphone différent de l'heure légale (ex. Maroc en GMT+0) : on explique, sans bloquer */}
         {tzMismatch !== null && (
           <Card style={{ gap: 8, borderColor: c.accent, backgroundColor: c.accentSoft }}>
@@ -236,12 +239,9 @@ export default function AdhanScreen() {
                 />
                 <Txt variant="small">{p.adhanSound === 'simple' ? t.adhanSoundSimpleNote : t.adhanSoundNote}</Txt>
                 {p.adhanSound !== 'simple' && Alerts && (
-                  <>
-                    <Txt variant="small" color={c.accentStrong}>
-                      {t.adhanNoInterrupt}
-                    </Txt>
-                    <AdhanVoicePicker />
-                  </>
+                  <Txt variant="small" color={c.accentStrong}>
+                    {t.adhanNoInterrupt}
+                  </Txt>
                 )}
                 <NotificationHealth alarmOption />
                 <Txt variant="label">{t.remindBefore}</Txt>
